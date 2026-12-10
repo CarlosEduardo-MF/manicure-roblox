@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu Salão de Unhas: prévia 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body { font-family: "Fredoka", "Trebuchet MS", sans-serif; color: #642855; background: #bfe3ff; user-select: none; }
+  button { font-family: inherit; }
+  #mundo { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; display: block; outline: none; }
+  #topo {
+    position: fixed; left: 1.5vw; right: 1.5vw; top: 1.5vh; height: 7vh; display: flex; align-items: center; gap: 2vw;
+    padding: 0 1.5vw; background: rgba(255,255,255,.9); border: 3px solid #ff5aa0; border-radius: 18px; z-index: 2;
+  }
+  #topo h1 { font-size: clamp(15px, 3.2vh, 30px); flex: 1; font-weight: 600; }
+  .info { font-size: clamp(14px, 2.8vh, 26px); }
+  .botao {
+    background: #ff5aa0; color: #fff; border: none; border-radius: 14px; padding: 0.8vh 1.4vw;
+    font-size: clamp(14px, 2.6vh, 24px); cursor: pointer;
+  }
+  .botao:hover { filter: brightness(1.08); }
+  #dica {
+    position: fixed; left: 50%; bottom: 1.5vh; transform: translateX(-50%); background: rgba(255,255,255,.9); border-radius: 14px;
+    padding: 0.8vh 1.6vw; font-size: clamp(11px, 2vh, 18px); border: 2px solid #ffb4d7; text-align: center; max-width: 86vw; z-index: 2;
+  }
+  #aviso {
+    position: fixed; left: 50%; top: 11vh; transform: translateX(-50%); background: #642855; color: #fff;
+    padding: 1vh 2vw; border-radius: 14px; font-size: clamp(13px, 2.4vh, 22px); opacity: 0; transition: opacity .3s;
+    pointer-events: none; z-index: 3;
+  }
+  #etiquetas { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  .etiqueta { position: absolute; transform: translate(-50%, -100%); text-align: center; white-space: nowrap; }
+  .etiqueta .nome {
+    font-size: clamp(11px, 2vh, 18px); font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgba(80,20,60,.9), 0 0 2px #642855;
+  }
+  .etiqueta .barra { width: 60px; height: 8px; margin: 2px auto 0; background: rgba(255,255,255,.85); border-radius: 4px; overflow: hidden; }
+  .etiqueta .barra div { height: 100%; border-radius: 4px; }
+  .etiqueta .balao { font-size: clamp(16px, 3vh, 28px); }
+  .mesaTrancada { font-size: clamp(12px, 2.2vh, 20px); font-weight: 600; color: #fff; background: rgba(100,40,85,.7); padding: 2px 10px; border-radius: 10px; }
+  #prompt {
+    position: fixed; transform: translate(-50%, -100%); display: none; align-items: center; gap: 10px; cursor: pointer;
+    background: rgba(25,25,35,.78); color: #fff; padding: 8px 14px 8px 8px; border-radius: 12px; z-index: 2; pointer-events: auto;
+  }
+  #prompt .tecla {
+    width: 34px; height: 34px; border-radius: 8px; border: 2px solid #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 18px;
+  }
+  #prompt small { display: block; font-size: 12px; opacity: .8; }
+  #prompt b { font-size: 16px; font-weight: 600; }
+  .flutuante {
+    position: fixed; transform: translate(-50%, -50%); font-size: clamp(16px, 3.4vh, 30px); font-weight: 600; color: #ffd93d;
+    text-shadow: 0 2px 4px rgba(80,20,60,.9); pointer-events: none; z-index: 2; animation: sobe 1.8s ease-out forwards;
+  }
+  @keyframes sobe { from { opacity: 1; margin-top: 0; } to { opacity: 0; margin-top: -70px; } }
+  #telaUnhas { position: fixed; inset: 0; display: none; z-index: 10; background: #f4a3cb; }
+  #telaUnhas iframe { width: 100%; height: 100%; border: none; }
+  #carregando { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 4vh; background: #ffd6ea; z-index: 20; }
+  .fundoModal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 5; }
+  .caixa {
+    background: #fff; border: 4px solid #ff5aa0; border-radius: 24px; width: 72vw; height: 82vh; padding: 2.5vh 2vw;
+    display: flex; flex-direction: column; gap: 1.5vh; animation: pop .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes pop { from { transform: scale(.8); } to { transform: scale(1); } }
+  .caixa h2 { font-size: clamp(18px, 4vh, 36px); display: flex; justify-content: space-between; align-items: center; }
+  #abasLoja { display: flex; gap: 1vw; }
+  .aba {
+    flex: 1; background: #ffebf5; border: 2px solid #ebc8dc; border-radius: 14px; padding: 1vh; cursor: pointer;
+    font-size: clamp(13px, 2.6vh, 24px); color: #642855;
+  }
+  .aba.sel { background: #ffd6ea; border: 3px solid #ff5aa0; }
+  #itensLoja { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15vw, 26vh), 1fr)); gap: 1.5vh 1vw; align-content: start; padding: 0.5vh; }
+  .secao { grid-column: 1 / -1; font-size: clamp(14px, 2.8vh, 26px); margin-top: 1vh; }
+  .card {
+    background: #fff7fb; border: 2px solid #ffd0e6; border-radius: 18px; padding: 1.5vh 0.8vw;
+    display: flex; flex-direction: column; align-items: center; gap: 0.6vh; text-align: center;
+  }
+  .card .icone { font-size: clamp(26px, 6vh, 56px); height: 7vh; display: flex; align-items: center; justify-content: center; }
+  .card .amostra { width: 80%; height: 7vh; border-radius: 12px; border: 2px solid #ebc8dc; }
+  .card b { font-size: clamp(13px, 2.4vh, 22px); }
+  .card small { font-size: clamp(11px, 1.9vh, 17px); color: #965082; }
+  .card button { width: 100%; font-size: clamp(12px, 2.2vh, 20px); padding: 0.7vh 0; }
+  .card button:disabled { background: #e8dbe2; color: #9b8592; cursor: default; filter: none; }
+  .card.comprado { border-color: #9be3b9; background: #f2fff7; }
+</style>
+</head>
+<body>
+
+<canvas id="mundo" tabindex="0"></canvas>
+<div id="etiquetas"></div>
+<div id="prompt"><div class="tecla">E</div><div><small id="promptObjeto"></small><b id="promptAcao"></b></div></div>
+
+<div id="topo">
+  <h1>💅 Meu Salão de Unhas</h1>
+  <span class="info" id="infoMoedas">🪙 0</span>
+  <span class="info" id="infoCharme" title="Cada ponto de charme dá moedas a mais por cliente feliz">✨ Charme 0</span>
+  <button class="botao" id="botaoLoja">🛍️ Loja</button>
+</div>
+<div id="dica">WASD ou setas: andar · Espaço: pular · Arraste o mouse: girar a câmera · Rodinha: zoom · E: interagir</div>
+<div id="aviso"></div>
+<div id="carregando">Carregando o salão... 💅</div>
+
+<div class="fundoModal" id="modalLoja">
+  <div class="caixa">
+    <h2><span>🛍️ Loja do salão</span><span class="info" id="lojaMoedas">🪙 0</span></h2>
+    <div id="abasLoja">
+      <button class="aba" data-aba="mesas">🪑 Mesas</button>
+      <button class="aba" data-aba="decoracao">🪴 Decoração</button>
+      <button class="aba" data-aba="estilo">🎨 Estilo</button>
+    </div>
+    <div id="itensLoja"></div>
+    <button class="botao" id="fecharLoja">Fechar</button>
+  </div>
+</div>
+
+<div id="telaUnhas"><iframe id="frameUnhas" title="Tela de fazer as unhas"></iframe></div>
+
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+await document.fonts.ready;
+
+// ==================== CONFIGURAÇÕES ====================
+// Medidas em "studs" (igual ao Roblox): o salão tem 40 x 30, o boneco tem uns 5 de altura
+const SALA = { x0: -20, x1: 20, z0: -15, z1: 15, altura: 8 };
+const NOMES = ["Ana", "Bia", "Luna", "Sofia", "Mel", "Clara", "Duda", "Lara", "Nina", "Maya", "Júlia", "Lívia", "Alice", "Helena"];
+const CABELOS = ["#3b2a20", "#7a4a2a", "#e8c07a", "#c0392b", "#2c2c34", "#ff8fc4", "#9d4edd", "#f2994a"];
+const ROUPAS = ["#7fd3ff", "#ffd93d", "#6bcb77", "#c77dff", "#ff8fa3", "#ffffff", "#ffa94d", "#4d96ff"];
+const CALCAS = ["#2b4c7e", "#ff8fc4", "#3b3b4f", "#ffffff", "#9d4edd", "#6bcb77"];
+const PELES = ["#f5c8a8", "#e8b08a", "#c98d66", "#8d5a3b", "#f9dcc4"];
+
+const PACIENCIA_SOFA = 75, PACIENCIA_MESA = 100; // segundos até a cliente desistir
+const MESAS = [{ x: -1, z: -8 }, { x: 9, z: -8 }, { x: -1, z: 1 }, { x: 9, z: 1 }];
+const PRECO_MESA = [0, 150, 300, 500];
+const ASSENTOS_SOFA = [{ x: -17.2, z: -2.8 }, { x: -17.2, z: 0 }, { x: -17.2, z: 2.8 }];
+const FORA = { x: 0, z: 30 }, PORTA_DENTRO = { x: 0, z: 11 }, PORTA_FORA = { x: 0, z: 19 };
+const cadeiraCliente = i => ({ x: MESAS[i].x, z: MESAS[i].z + 2.3 });
+
+const PAREDES = [
+  { id: "rosa",    nome: "Rosa",      cor: "#ffc4de", faixa: "#ff9cc8", preco: 0 },
+  { id: "lilas",   nome: "Lilás",     cor: "#e3d0ff", faixa: "#c4a3ff", preco: 40 },
+  { id: "menta",   nome: "Menta",     cor: "#c8f2e1", faixa: "#8fdcbd", preco: 40 },
+  { id: "pessego", nome: "Pêssego",   cor: "#ffd9c2", faixa: "#ffb48f", preco: 40 },
+  { id: "azul",    nome: "Azul bebê", cor: "#cfe6ff", faixa: "#9ccaff", preco: 40 },
+];
+const PISOS = [
+  { id: "xadrez",   nome: "Xadrez rosa", preco: 0,  amostra: "repeating-conic-gradient(#ffe6f1 0 25%, #ffc9e0 0 50%) 0 0 / 30% 50%" },
+  { id: "madeira",  nome: "Madeira",     preco: 50, amostra: "repeating-linear-gradient(#e9c79f 0 8px, #ddb588 8px 16px)" },
+  { id: "branco",   nome: "Branquinho",  preco: 50, amostra: "#fbf6f8" },
+  { id: "coracoes", nome: "Corações",    preco: 70, amostra: "radial-gradient(#ffc2dd 20%, #ffe9f3 21%) 0 0 / 14px 14px" },
+];
+const DECOS = [
+  { id: "vaso",       nome: "Vasinho de planta",      emoji: "🪴", preco: 35,  charme: 1 },
+  { id: "planta",     nome: "Planta grande",          emoji: "🌿", preco: 50,  charme: 1 },
+  { id: "tapete",     nome: "Tapete de coração",      emoji: "💗", preco: 60,  charme: 2 },
+  { id: "mesinha",    nome: "Mesinha de café",        emoji: "☕", preco: 45,  charme: 1 },
+  { id: "quadro",     nome: "Quadro de unhas",        emoji: "🖼️", preco: 50,  charme: 1 },
+  { id: "espelho",    nome: "Espelho dourado",        emoji: "🪞", preco: 70,  charme: 2 },
+  { id: "prateleira", nome: "Prateleira de esmaltes", emoji: "💅", preco: 80,  charme: 2 },
+  { id: "neon",       nome: "Letreiro neon",          emoji: "✨", preco: 120, charme: 3 },
+  { id: "baloes",     nome: "Balões",                 emoji: "🎈", preco: 40,  charme: 1 },
+  { id: "flores",     nome: "Flores na recepção",     emoji: "💐", preco: 35,  charme: 1 },
+  { id: "luminaria",  nome: "Luminária",              emoji: "🪔", preco: 55,  charme: 2 },
+  { id: "gatinho",    nome: "Gatinho do salão",       emoji: "🐱", preco: 100, charme: 3 },
+];
+
+// ==================== ESTADO (salvo no navegador) ====================
+const CHAVE = "salaoDeUnhas";
+const estado = Object.assign(
+  { moedas: Number(localStorage.getItem("moedas") || 0), mesas: 1, decos: [], paredes: ["rosa"], pisos: ["xadrez"], parede: "rosa", piso: "xadrez" },
+  JSON.parse(localStorage.getItem(CHAVE) || "{}")
+);
+function salvar() { localStorage.setItem(CHAVE, JSON.stringify(estado)); atualizarTopo(); atualizarCena(); }
+const temDeco = id => estado.decos.includes(id);
+const charme = () => DECOS.filter(d => temDeco(d.id)).reduce((a, d) => a + d.charme, 0);
+function atualizarTopo() {
+  document.getElementById("infoMoedas").textContent = "🪙 " + estado.moedas;
+  document.getElementById("lojaMoedas").textContent = "🪙 " + estado.moedas;
+  document.getElementById("infoCharme").textContent = "✨ Charme " + charme();
+}
+function aviso(texto) {
+  const el = document.getElementById("aviso"); el.textContent = texto; el.style.opacity = 1;
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => el.style.opacity = 0, 2600);
+}
+
+// ==================== CENA 3D ====================
+const cv = document.getElementById("mundo");
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const cena = new THREE.Scene();
+cena.background = new THREE.Color("#bfe3ff");
+cena.fog = new THREE.Fog("#bfe3ff", 70, 140);
+const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 300);
+function redimensionar() {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", redimensionar); redimensionar();
+
+cena.add(new THREE.HemisphereLight("#ffffff", "#f3c3da", 1.6));
+const sol = new THREE.DirectionalLight("#ffffff", 1.6);
+sol.position.set(14, 30, 18); sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 80 });
+cena.add(sol);
+
+const cacheMat = {};
+const mat = (cor, extra = {}) => {
+  const chave = cor + JSON.stringify(extra);
+  return cacheMat[chave] ||= new THREE.MeshStandardMaterial({ color: cor, roughness: .55, ...extra });
+};
+function caixa(w, h, d, cor, x = 0, y = 0, z = 0, pai = cena, extra) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof cor === "string" ? mat(cor, extra) : cor);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; pai.add(m); return m;
+}
+function cilindro(rt, rb, h, cor, x = 0, y = 0, z = 0, pai = cena, extra) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 24), mat(cor, extra));
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; pai.add(m); return m;
+}
+function esfera(r, cor, x = 0, y = 0, z = 0, pai = cena, extra) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), mat(cor, extra));
+  m.position.set(x, y, z); m.castShadow = true; pai.add(m); return m;
+}
+function texturaCanvas(w, h, desenhar) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  desenhar(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function placaTexto(texto, w, h, { cor = "#ff5aa0", fundo = null, tamanho = 0.55, brilho = false } = {}) {
+  const tex = texturaCanvas(1024, Math.round(1024 * h / w), (g, W, H) => {
+    if (fundo) { g.fillStyle = fundo; g.fillRect(0, 0, W, H); }
+    g.font = `600 ${H * tamanho}px Fredoka, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    if (brilho) { g.shadowColor = cor; g.shadowBlur = 30; }
+    g.fillStyle = brilho ? "#fff4fb" : cor; g.fillText(texto, W / 2, H / 2);
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+  m.renderOrder = 2; return m;
+}
+
+// --- Lado de fora: grama, calçada ---
+const grama = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), mat("#8fd694"));
+grama.rotation.x = -Math.PI / 2; grama.position.y = -0.02; grama.receiveShadow = true; cena.add(grama);
+caixa(60, 0.1, 10, "#f2e6ee", 0, 0, 21);
+for (const x of [-30, -22, 22, 30]) { // arvorezinhas lá fora
+  cilindro(.5, .6, 4, "#a06a4a", x, 2, 34);
+  esfera(3, "#5cbf73", x, 5.5, 34);
+}
+
+// --- Piso e paredes ---
+function texturaPiso(id) {
+  const t = texturaCanvas(256, 256, (g) => {
+    if (id === "xadrez") { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? "#ffc9e0" : "#ffe6f1"; g.fillRect(i * 64, j * 64, 64, 64); } }
+    else if (id === "madeira") {
+      for (let r = 0; r < 8; r++) { g.fillStyle = r % 2 ? "#e2bd93" : "#e9c79f"; g.fillRect(0, r * 32, 256, 32);
+        g.fillStyle = "rgba(150,100,60,.3)"; g.fillRect(((r * 97) % 256), r * 32, 3, 32); g.fillRect(0, r * 32, 256, 2); }
+    } else if (id === "branco") { g.fillStyle = "#fbf6f8"; g.fillRect(0, 0, 256, 256); g.fillStyle = "#e8d9e0"; g.fillRect(0, 0, 256, 3); g.fillRect(0, 0, 3, 256); g.fillRect(0, 127, 256, 3); g.fillRect(127, 0, 3, 256); }
+    else {
+      g.fillStyle = "#ffe9f3"; g.fillRect(0, 0, 256, 256); g.fillStyle = "#ffbfdc"; g.font = "56px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      for (const [x, y] of [[64, 64], [192, 64], [0, 192], [128, 192], [256, 192]]) g.fillText("♥", x, y);
+    }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(id === "madeira" ? 5 : 10, id === "madeira" ? 7 : 7.5);
+  return t;
+}
+const materialPiso = new THREE.MeshStandardMaterial({ roughness: .5 });
+const piso = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), materialPiso);
+piso.rotation.x = -Math.PI / 2; piso.position.y = 0.01; piso.receiveShadow = true; cena.add(piso);
+
+// cada parede tem seus próprios materiais, para ficar transparente quando atrapalha a câmera
+const paredes = [];
+function parede(w, d, x, z, lado) {
+  const g = new THREE.Group(); g.userData.lado = lado; g.userData.opacidade = 1; cena.add(g);
+  const mats = {
+    parede: new THREE.MeshStandardMaterial({ color: "#ffc4de", roughness: .7 }),
+    faixa: new THREE.MeshStandardMaterial({ color: "#ff9cc8", roughness: .6 }),
+    rodape: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: .6 }),
+  };
+  g.userData.mats = mats;
+  caixa(w, SALA.altura, d, mats.parede, x, SALA.altura / 2, z, g);
+  caixa(w + (d > 1 ? 0 : .1), .6, d + (d > 1 ? .1 : 0), mats.faixa, x, 2.6, z, g);
+  caixa(w + (d > 1 ? 0 : .12), .4, d + (d > 1 ? .12 : 0), mats.rodape, x, .2, z, g);
+  paredes.push(g); return g;
+}
+parede(40.5, .5, 0, -15.25, "fundo");
+parede(.5, 30.5, -20.25, 0, "esquerda");
+parede(.5, 30.5, 20.25, 0, "direita");
+parede(18, .5, -11, 15.25, "frente");
+parede(18, .5, 11, 15.25, "frente");
+caixa(4, 2, .5, paredes[3].userData.mats.parede, 0, 7, 15.25, paredes[3]);
+caixa(4.4, .12, 2.2, "#ff8fc4", 0, .07, 16.6); // capacho
+const placaPorta = placaTexto("Bem-vinda! 💅", 6, 1.2, { cor: "#ffffff", fundo: "#ff5aa0", tamanho: .6 });
+placaPorta.position.set(0, 7, 15.55); paredes[3].add(placaPorta); paredes[3].userData.mats.placa = placaPorta.material;
+
+// --- Sofá de espera ---
+caixa(3.2, 1.8, 9.4, "#ff7fb6", -18.3, .9, 0);
+caixa(1, 3.8, 9.4, "#ff5aa0", -19.6, 1.9, 0);
+caixa(3.4, 2.6, .8, "#ff5aa0", -18.3, 1.3, -5);
+caixa(3.4, 2.6, .8, "#ff5aa0", -18.3, 1.3, 5);
+for (const a of ASSENTOS_SOFA) caixa(2.4, .4, 2.6, "#ffa6cd", -18, 1.95, a.z);
+
+// --- Recepção ---
+caixa(6, 3.2, 2, "#ffffff", 12, 1.6, 10);
+caixa(6.05, .5, 2.05, "#ff8fc4", 12, 2.4, 10);
+caixa(1.2, .8, .9, "#642855", 13.8, 3.6, 10);
+const placaRecepcao = placaTexto("Recepção", 4, .9, { cor: "#ffffff", tamanho: .65 }); placaRecepcao.position.set(11, 1.3, 11.02); cena.add(placaRecepcao);
+
+// --- Mesas de manicure ---
+const grupoMesas = [], grupoTrancadas = [];
+function criarMesa(i) {
+  const { x, z } = MESAS[i], g = new THREE.Group(); g.position.set(x, 0, z); cena.add(g);
+  caixa(4.6, .3, 2.4, "#ffffff", 0, 3, 0, g);
+  for (const [lx, lz] of [[-2, -1], [2, -1], [-2, 1], [2, 1]]) cilindro(.15, .15, 3, "#ff8fc4", lx, 1.5, lz, g);
+  caixa(1.6, .25, 1, "#c97bb2", -1, 3.25, .4, g); // almofada de manicure
+  caixa(1.2, .8, .9, "#f3e6f1", .9, 3.55, -.5, g); caixa(1.1, .1, .1, "#c77dff", .9, 3.2, -.02, g, { emissive: "#9d4edd" }); // mini cabine LED
+  ["#ff5aa0", "#4d96ff", "#ffd93d", "#9d4edd"].forEach((cor, k) => { cilindro(.13, .13, .4, cor, 1.6 + (k % 2) * .35, 3.35, .5 + Math.floor(k / 2) * .35, g); });
+  // cadeira da cliente (de frente para a mesa) e da manicure
+  caixa(1.8, .3, 1.8, "#ff9cc8", 0, 1.85, 2.3, g); caixa(1.8, 2, .3, "#ff9cc8", 0, 2.9, 3.15, g);
+  for (const [lx, lz] of [[-.75, 1.55], [.75, 1.55], [-.75, 3.05], [.75, 3.05]]) cilindro(.1, .1, 1.8, "#e07fae", lx, .9, lz, g);
+  caixa(1.8, .3, 1.8, "#d7b4ff", 0, 1.85, -2.3, g); caixa(1.8, 2, .3, "#d7b4ff", 0, 2.9, -3.15, g);
+  for (const [lx, lz] of [[-.75, -1.55], [.75, -1.55], [-.75, -3.05], [.75, -3.05]]) cilindro(.1, .1, 1.8, "#b48fe0", lx, .9, lz, g);
+  grupoMesas[i] = g;
+  // mesa ainda não comprada: só o contorno
+  const t = new THREE.Group(); t.position.set(x, 0, z); cena.add(t);
+  const caixaT = new THREE.Mesh(new THREE.BoxGeometry(4.6, 3.2, 2.4), new THREE.MeshBasicMaterial({ color: "#ff5aa0", transparent: true, opacity: .12 }));
+  caixaT.position.y = 1.6; t.add(caixaT);
+  const linhas = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(4.6, 3.2, 2.4)), new THREE.LineBasicMaterial({ color: "#c2186b" }));
+  linhas.position.y = 1.6; t.add(linhas);
+  grupoTrancadas[i] = t;
+}
+MESAS.forEach((_, i) => criarMesa(i));
+
+// --- Decorações ---
+const grupoDecos = {};
+function deco(id, montar) { const g = new THREE.Group(); montar(g); cena.add(g); grupoDecos[id] = g; }
+const placaPadrao = placaTexto("Salão de Unhas 💅", 12, 2, { cor: "#ff3d8b", tamanho: .62 });
+placaPadrao.position.set(-3, 5.6, -14.98); cena.add(placaPadrao);
+deco("neon", g => {
+  const p = placaTexto("Nails ✨", 12, 3, { cor: "#ff3d9a", tamanho: .7, brilho: true }); p.position.set(-3, 5.6, -14.97); g.add(p);
+  const luz = new THREE.PointLight("#ff6fb5", 25, 14); luz.position.set(-3, 5.6, -12.5); g.add(luz);
+});
+deco("quadro", g => {
+  caixa(4.2, 3.2, .2, "#d4af37", -13, 5.2, -14.9, g);
+  const q = placaTexto("💅", 3.6, 2.6, { fundo: "#ffe0ef", tamanho: .75 }); q.position.set(-13, 5.2, -14.78); g.add(q);
+});
+deco("espelho", g => {
+  const aro = new THREE.Mesh(new THREE.CircleGeometry(1.9, 40), mat("#d4af37")); aro.scale.y = 1.25; aro.position.set(14, 5, -14.97); g.add(aro);
+  const vidro = new THREE.Mesh(new THREE.CircleGeometry(1.55, 40), mat("#cfeaff", { metalness: .6, roughness: .1 })); vidro.scale.y = 1.25; vidro.position.set(14, 5, -14.95); g.add(vidro);
+});
+deco("prateleira", g => {
+  caixa(7, .25, 1, "#ffffff", 6, 4.4, -14.5, g);
+  ["#ff5aa0", "#dc143c", "#9d4edd", "#4d96ff", "#3cd2b4", "#ffd93d", "#ff8c32", "#1e1e23", "#d4af37"].forEach((cor, k) => {
+    cilindro(.25, .25, .7, cor, 3 + k * .75, 4.88, -14.5, g); cilindro(.12, .12, .35, "#222", 3 + k * .75, 5.4, -14.5, g);
+  });
+});
+deco("tapete", g => {
+  const s = new THREE.Shape(); s.moveTo(0, -1.2); s.bezierCurveTo(-2.4, .4, -1.2, 1.9, 0, .8); s.bezierCurveTo(1.2, 1.9, 2.4, .4, 0, -1.2);
+  const m = new THREE.Mesh(new THREE.ShapeGeometry(s), mat("#ffb3d6")); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.PI / 2;
+  m.scale.setScalar(2.2); m.position.set(-12.5, .04, 0); m.receiveShadow = true; g.add(m);
+});
+deco("mesinha", g => {
+  cilindro(1.3, 1.3, .2, "#ffffff", -12.5, 1.6, 0, g); cilindro(.2, .4, 1.6, "#ff8fc4", -12.5, .8, 0, g);
+  cilindro(.25, .2, .45, "#ffffff", -12.3, 1.9, .3, g);
+});
+deco("vaso", g => {
+  cilindro(.8, .6, 1.4, "#e07a5f", -18.5, .7, 13, g);
+  for (const [dx, dy, dz] of [[0, 2, 0], [.5, 1.7, .3], [-.5, 1.8, -.2], [.2, 2.5, -.3]]) esfera(.75, "#3f9b5a", -18.5 + dx, dy, 13 + dz, g);
+});
+deco("planta", g => {
+  cilindro(1.1, .9, 2, "#ffffff", 18.3, 1, -13.3, g);
+  for (const [dx, dy, dz] of [[0, 3.4, 0], [.8, 2.8, .5], [-.8, 3, -.3], [.3, 4.3, -.4], [-.4, 2.6, .7]]) esfera(1.1, "#2f8a4c", 18.3 + dx, dy, -13.3 + dz, g);
+});
+deco("luminaria", g => {
+  cilindro(.8, .8, .15, "#b07aa5", -18.5, .08, -7, g); cilindro(.1, .1, 5, "#b07aa5", -18.5, 2.5, -7, g);
+  cilindro(.6, 1.1, 1.2, "#fff3c4", -18.5, 5.3, -7, g, { emissive: "#ffe08a", emissiveIntensity: .8 });
+  const luz = new THREE.PointLight("#ffd98a", 20, 12); luz.position.set(-18.5, 4.6, -7); g.add(luz);
+});
+const baloes = [];
+deco("baloes", g => {
+  [["#ff8fc4", -6, 6.4, 12], ["#d7b4ff", -5, 7, 12.6], ["#ffffff", -6.6, 7.3, 12.8]].forEach(([cor, x, y, z]) => {
+    const b = esfera(.75, cor, x, y, z, g); b.scale.y = 1.2; baloes.push(b);
+    const fio = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, y - .9), mat("#b07aa5")); fio.position.set(x, (y - .9) / 2, z); g.add(fio);
+  });
+  caixa(.6, .3, .6, "#ff5aa0", -5.8, .15, 12.4, g);
+});
+deco("flores", g => {
+  cilindro(.35, .3, .8, "#c7e9ff", 10, 3.6, 10, g, { transparent: true, opacity: .8 });
+  [["#ff5aa0", 0, 0], ["#ffd93d", .3, .2], ["#c77dff", -.3, .1], ["#ff8fa3", .05, -.3]].forEach(([cor, dx, dz]) => esfera(.28, cor, 10 + dx, 4.3, 10 + dz, g));
+});
+let rabo = null;
+deco("gatinho", g => {
+  cilindro(1.4, 1.4, .3, "#ffb3d6", 16.5, .15, 12, g);
+  caixa(1.4, .8, .9, "#9a9aa8", 16.5, .7, 12, g);
+  caixa(.8, .7, .8, "#9a9aa8", 15.6, 1.1, 12, g);
+  caixa(.2, .3, .2, "#9a9aa8", 15.45, 1.55, 11.8, g); caixa(.2, .3, .2, "#9a9aa8", 15.45, 1.55, 12.2, g);
+  rabo = caixa(.2, .2, 1.1, "#9a9aa8", 17.2, .8, 12.4, g);
+});
+
+// --- Obstáculos (para o boneco não atravessar os móveis) ---
+function obstaculos() {
+  const lista = [
+    { x0: -20, x1: -16.6, z0: -5.4, z1: 5.4 },  // sofá
+    { x0: 9, x1: 15, z0: 9, z1: 11 },           // recepção
+  ];
+  for (let i = 0; i < estado.mesas; i++) lista.push({ x0: MESAS[i].x - 2.4, x1: MESAS[i].x + 2.4, z0: MESAS[i].z - 1.3, z1: MESAS[i].z + 1.3 });
+  if (temDeco("mesinha")) lista.push({ x0: -13.8, x1: -11.2, z0: -1.3, z1: 1.3 });
+  if (temDeco("planta")) lista.push({ x0: 17, x1: 20, z0: -15, z1: -12 });
+  if (temDeco("vaso")) lista.push({ x0: -20, x1: -17.6, z0: 12, z1: 14 });
+  if (temDeco("gatinho")) lista.push({ x0: 15, x1: 18, z0: 10.6, z1: 13.4 });
+  return lista;
+}
+
+function atualizarCena() {
+  const parede = PAREDES.find(p => p.id === estado.parede);
+  for (const g of paredes) { g.userData.mats.parede.color.set(parede.cor); g.userData.mats.faixa.color.set(parede.faixa); }
+  if (materialPiso.userData.id !== estado.piso) { materialPiso.map?.dispose(); materialPiso.map = texturaPiso(estado.piso); materialPiso.userData.id = estado.piso; materialPiso.needsUpdate = true; }
+  for (const d of DECOS) grupoDecos[d.id].visible = temDeco(d.id);
+  placaPadrao.visible = !temDeco("neon");
+  MESAS.forEach((_, i) => { grupoMesas[i].visible = i < estado.mesas; grupoTrancadas[i].visible = i >= estado.mesas; });
+}
+
+// ==================== BONECOS (estilo blocos) ====================
+function texturaRosto(pele, bravo = false) {
+  return texturaCanvas(128, 128, (g) => {
+    g.fillStyle = pele; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = "#2b1d1d"; g.beginPath(); g.ellipse(44, 56, 8, 12, 0, 0, Math.PI * 2); g.ellipse(84, 56, 8, 12, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(46, 51, 3, 0, Math.PI * 2); g.arc(86, 51, 3, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "rgba(255,120,150,.45)"; g.beginPath(); g.arc(30, 76, 9, 0, Math.PI * 2); g.arc(98, 76, 9, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "#2b1d1d"; g.lineWidth = 5; g.lineCap = "round"; g.beginPath();
+    if (bravo) g.arc(64, 98, 14, 1.15 * Math.PI, 1.85 * Math.PI); else g.arc(64, 78, 16, .15 * Math.PI, .85 * Math.PI);
+    g.stroke();
+  });
+}
+function criarBoneco({ pele, roupa, calca, cabelo, avental = false }) {
+  const g = new THREE.Group();
+  const pivo = (x, y, z, filho) => { const p = new THREE.Group(); p.position.set(x, y, z); p.add(filho); g.add(p); return p; };
+  const parte = (w, h, d, cor) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(cor)); m.castShadow = true; return m; };
+  const pernaE = pivo(-.5, 2, 0, parte(.96, 2, 1, calca)); pernaE.children[0].position.y = -1;
+  const pernaD = pivo(.5, 2, 0, parte(.96, 2, 1, calca)); pernaD.children[0].position.y = -1;
+  const torso = parte(2, 2, 1, roupa); torso.position.y = 3; g.add(torso);
+  if (avental) { const a = parte(1.4, 1.5, .1, "#ffffff"); a.position.set(0, 2.85, .55); g.add(a); const c = parte(.5, .5, .05, "#ff5aa0"); c.position.set(0, 3, .62); g.add(c); }
+  const bracoE = pivo(-1.5, 3.9, 0, parte(.96, 2, 1, roupa)); bracoE.children[0].position.y = -.9;
+  const bracoD = pivo(1.5, 3.9, 0, parte(.96, 2, 1, roupa)); bracoD.children[0].position.y = -.9;
+  for (const b of [bracoE, bracoD]) { const mao = parte(.9, .5, .9, pele); mao.position.y = -1.75; b.add(mao); }
+  const peleMat = mat(pele);
+  const rosto = new THREE.MeshStandardMaterial({ map: texturaRosto(pele), roughness: .6 });
+  const cabeca = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.3, 1.3), [peleMat, peleMat, peleMat, peleMat, rosto, peleMat]);
+  cabeca.position.y = 4.7; cabeca.castShadow = true; g.add(cabeca);
+  const topo = parte(1.42, .45, 1.42, cabelo); topo.position.y = 5.45; g.add(topo);
+  const tras = parte(1.42, 1.6, .4, cabelo); tras.position.set(0, 4.75, -.55); g.add(tras);
+  const ladoE = parte(.2, 1.1, 1.2, cabelo); ladoE.position.set(-.72, 4.9, -.1); g.add(ladoE);
+  const ladoD = parte(.2, 1.1, 1.2, cabelo); ladoD.position.set(.72, 4.9, -.1); g.add(ladoD);
+  cena.add(g);
+  return { grupo: g, pernaE, pernaD, bracoE, bracoD, rosto, pele, fase: 0 };
+}
+function animarBoneco(b, andando, sentado, dt) {
+  if (sentado) {
+    b.pernaE.rotation.x = b.pernaD.rotation.x = -Math.PI / 2;
+    b.bracoE.rotation.x = b.bracoD.rotation.x = -.7;
+    return;
+  }
+  b.fase = andando ? b.fase + dt * 9 : 0;
+  const a = andando ? Math.sin(b.fase) * .8 : 0;
+  b.pernaE.rotation.x = a; b.pernaD.rotation.x = -a; b.bracoE.rotation.x = -a; b.bracoD.rotation.x = a;
+}
+
+// ==================== JOGADOR E CÂMERA ====================
+const jogador = { pos: new THREE.Vector3(0, 0, 3), vy: 0, noChao: true, rot: Math.PI, andando: false };
+jogador.boneco = criarBoneco({ pele: "#f5c8a8", roupa: "#c77dff", calca: "#ff8fc4", cabelo: "#ff5aa0", avental: true });
+const cam = { yaw: 0, pitch: .42, dist: 14 };
+const teclas = new Set();
+window.addEventListener("keydown", e => {
+  const k = e.key.toLowerCase(); teclas.add(k);
+  if (k === "e" && interacaoAtual && !pausado()) interacaoAtual.acao();
+  if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) e.preventDefault();
+});
+window.addEventListener("keyup", e => teclas.delete(e.key.toLowerCase()));
+window.addEventListener("blur", () => teclas.clear());
+let arrastando = null;
+cv.addEventListener("pointerdown", e => { arrastando = { x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); cv.focus(); });
+cv.addEventListener("pointermove", e => {
+  if (!arrastando) return;
+  cam.yaw -= (e.clientX - arrastando.x) * .006;
+  cam.pitch = Math.min(1.2, Math.max(.08, cam.pitch + (e.clientY - arrastando.y) * .004));
+  arrastando = { x: e.clientX, y: e.clientY };
+});
+cv.addEventListener("pointerup", () => { arrastando = null; });
+cv.addEventListener("contextmenu", e => e.preventDefault());
+cv.addEventListener("wheel", e => { cam.dist = Math.min(30, Math.max(7, cam.dist + e.deltaY * .01)); e.preventDefault(); }, { passive: false });
+
+function moverJogador(dt) {
+  let f = 0, l = 0;
+  if (teclas.has("w") || teclas.has("arrowup")) f++;
+  if (teclas.has("s") || teclas.has("arrowdown")) f--;
+  if (teclas.has("a") || teclas.has("arrowleft")) l++;
+  if (teclas.has("d") || teclas.has("arrowright")) l--;
+  const frente = new THREE.Vector3(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw));
+  const esquerda = new THREE.Vector3(-Math.cos(cam.yaw), 0, Math.sin(cam.yaw));
+  const dir = frente.multiplyScalar(f).add(esquerda.multiplyScalar(l));
+  jogador.andando = dir.lengthSq() > 0;
+  if (jogador.andando) {
+    dir.normalize();
+    jogador.pos.addScaledVector(dir, 14 * dt);
+    const alvo = Math.atan2(dir.x, dir.z);
+    let d = alvo - jogador.rot; d = Math.atan2(Math.sin(d), Math.cos(d));
+    jogador.rot += d * Math.min(1, dt * 14);
+  }
+  if (teclas.has(" ") && jogador.noChao) { jogador.vy = 17; jogador.noChao = false; }
+  jogador.vy -= 50 * dt; jogador.pos.y += jogador.vy * dt;
+  if (jogador.pos.y <= 0) { jogador.pos.y = 0; jogador.vy = 0; jogador.noChao = true; }
+  // colisão com paredes e móveis
+  const r = .9, p = jogador.pos;
+  p.x = Math.min(SALA.x1 - r, Math.max(SALA.x0 + r, p.x));
+  p.z = Math.min(SALA.z1 - r, Math.max(SALA.z0 + r, p.z));
+  if (p.y < 3.2) for (const o of obstaculos()) {
+    const cx = Math.min(o.x1, Math.max(o.x0, p.x)), cz = Math.min(o.z1, Math.max(o.z0, p.z));
+    const dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz);
+    if (d < r) {
+      if (d > 1e-4) { p.x = cx + dx / d * r; p.z = cz + dz / d * r; }
+      else { p.z = o.z1 + r; }
+    }
+  }
+  const b = jogador.boneco;
+  b.grupo.position.copy(p); b.grupo.rotation.y = jogador.rot;
+  animarBoneco(b, jogador.andando && jogador.noChao, false, dt);
+}
+function atualizarCamera() {
+  const alvo = jogador.pos.clone().add(new THREE.Vector3(0, 4, 0));
+  camera.position.set(
+    alvo.x + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.dist,
+    alvo.y + Math.sin(cam.pitch) * cam.dist,
+    alvo.z + Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.dist);
+  camera.lookAt(alvo);
+  // paredes entre a câmera e o boneco ficam transparentes
+  const c = camera.position;
+  for (const g of paredes) {
+    const lado = g.userData.lado;
+    const atrapalha = (lado === "frente" && c.z > SALA.z1 - 1) || (lado === "fundo" && c.z < SALA.z0 + 1)
+      || (lado === "esquerda" && c.x < SALA.x0 + 1) || (lado === "direita" && c.x > SALA.x1 - 1);
+    g.userData.alvo = atrapalha ? .18 : 1;
+  }
+  for (const g of paredes) {
+    g.userData.opacidade += (g.userData.alvo - g.userData.opacidade) * .2;
+    const transparente = g.userData.opacidade < .98;
+    for (const m of Object.values(g.userData.mats)) {
+      m.opacity = transparente ? g.userData.opacidade : 1; m.depthWrite = !transparente;
+      if (m.transparent !== transparente) { m.transparent = transparente; m.needsUpdate = true; }
+    }
+  }
+}
+
+// ==================== CLIENTES ====================
+let clientes = [], tempoProxima = 2, atendendo = null, lojaAberta = false, tempo = 0;
+const pausado = () => lojaAberta || !!atendendo;
+const sorteia = lista => lista[Math.floor(Math.random() * lista.length)];
+const etiquetas = document.getElementById("etiquetas");
+const mesaOcupada = i => clientes.some(c => c.mesa === i);
+function intervaloClientes() { return Math.max(9, 24 - 4 * (estado.mesas - 1)) + Math.random() * 6; }
+
+function novaCliente() {
+  const livre = ASSENTOS_SOFA.findIndex((_, i) => !clientes.some(c => c.assento === i));
+  if (livre < 0) return;
+  const usados = clientes.map(c => c.nome);
+  const visual = { pele: sorteia(PELES), roupa: sorteia(ROUPAS), calca: sorteia(CALCAS), cabelo: sorteia(CABELOS) };
+  const c = {
+    nome: sorteia(NOMES.filter(n => !usados.includes(n))), boneco: criarBoneco(visual),
+    pos: new THREE.Vector3(FORA.x, 0, FORA.z), rot: Math.PI, caminho: [], estado: "entrando",
+    assento: livre, mesa: null, paciencia: 1, humor: null, sentado: false,
+  };
+  const s = ASSENTOS_SOFA[livre];
+  c.caminho = [PORTA_FORA, PORTA_DENTRO, { x: -13.5, z: s.z }, { ...s, sentar: Math.PI / 2 }];
+  c.etiqueta = document.createElement("div"); c.etiqueta.className = "etiqueta";
+  c.etiqueta.innerHTML = `<div class="balao"></div><div class="nome">${c.nome}</div><div class="barra"><div></div></div>`;
+  etiquetas.appendChild(c.etiqueta);
+  clientes.push(c);
+}
+function irEmbora(c, humor) {
+  const de = c.mesa !== null ? { x: MESAS[c.mesa].x + 3.2, z: MESAS[c.mesa].z + 4.5 } : { x: -13.5, z: c.pos.z };
+  c.estado = "saindo"; c.humor = humor; c.assento = null; c.mesa = null; c.sentado = false;
+  c.caminho = [de, PORTA_DENTRO, PORTA_FORA, FORA];
+  c.boneco.rosto.map = texturaRosto(c.boneco.pele, humor === "😤" || humor === "😕"); c.boneco.rosto.needsUpdate = true;
+}
+function levarParaMesa(c) {
+  const mesa = [...Array(estado.mesas).keys()].find(i => !mesaOcupada(i));
+  if (mesa === undefined) { aviso("Todas as mesas estão ocupadas! Compre mais mesas na loja 🛍️"); return; }
+  const cad = cadeiraCliente(mesa);
+  c.estado = "indo"; c.assento = null; c.mesa = mesa; c.sentado = false;
+  c.caminho = [{ x: -13.5, z: c.pos.z }, { x: cad.x + 3.2, z: cad.z + 2.2 }, { x: cad.x, z: cad.z + 2 }, { ...cad, sentar: Math.PI }];
+}
+
+function atualizarClientes(dt) {
+  tempoProxima -= dt;
+  if (tempoProxima <= 0) { novaCliente(); tempoProxima = intervaloClientes(); }
+  for (const c of clientes) {
+    let andando = false;
+    if (c.caminho.length) {
+      const alvo = c.caminho[0], dx = alvo.x - c.pos.x, dz = alvo.z - c.pos.z, d = Math.hypot(dx, dz), passo = 8 * dt;
+      if (d <= passo) {
+        c.pos.x = alvo.x; c.pos.z = alvo.z; c.caminho.shift();
+        if (alvo.sentar !== undefined) { c.rot = alvo.sentar; c.sentado = true; }
+        if (!c.caminho.length) {
+          if (c.estado === "entrando") c.estado = "esperando";
+          else if (c.estado === "indo") c.estado = "mesa";
+          else if (c.estado === "saindo") c.remover = true;
+        }
+      } else { c.pos.x += dx / d * passo; c.pos.z += dz / d * passo; c.rot = Math.atan2(dx, dz); andando = true; }
+    }
+    if (c.estado === "esperando" || c.estado === "mesa") {
+      c.paciencia -= dt / (c.estado === "esperando" ? PACIENCIA_SOFA : PACIENCIA_MESA);
+      if (c.paciencia <= 0) { irEmbora(c, "😤"); aviso(`${c.nome} cansou de esperar e foi embora 😤`); }
+    }
+    const b = c.boneco;
+    b.grupo.position.set(c.pos.x, c.sentado ? .05 : 0, c.pos.z); b.grupo.rotation.y = c.rot;
+    animarBoneco(b, andando, c.sentado, dt);
+  }
+  for (const c of clientes.filter(c => c.remover)) { cena.remove(c.boneco.grupo); c.etiqueta.remove(); }
+  clientes = clientes.filter(c => !c.remover);
+}
+
+// ==================== ETIQUETAS E INTERAÇÃO ([E]) ====================
+function naTela(x, y, z) {
+  const v = new THREE.Vector3(x, y, z).project(camera);
+  return { x: (v.x + 1) / 2 * window.innerWidth, y: (1 - v.y) / 2 * window.innerHeight, visivel: v.z < 1 };
+}
+const etiquetasMesa = MESAS.map(() => { const d = document.createElement("div"); d.className = "etiqueta"; etiquetas.appendChild(d); return d; });
+function atualizarEtiquetas() {
+  for (const c of clientes) {
+    const t = naTela(c.pos.x, (c.sentado ? 5.6 : 6.1) + 0.2, c.pos.z), el = c.etiqueta;
+    el.style.display = t.visivel && !atendendo ? "" : "none";
+    el.style.left = t.x + "px"; el.style.top = t.y + "px";
+    const barra = el.querySelector(".barra"), esperando = c.estado === "esperando" || c.estado === "mesa";
+    barra.style.visibility = esperando ? "visible" : "hidden";
+    barra.firstChild.style.width = Math.max(0, c.paciencia) * 100 + "%";
+    barra.firstChild.style.background = c.paciencia > .6 ? "#3cc97a" : c.paciencia > .3 ? "#ffb020" : "#ff4d6d";
+    const humor = c.paciencia > .6 ? "😊" : c.paciencia > .3 ? "😐" : "😠";
+    el.querySelector(".balao").textContent = c.estado === "saindo" ? c.humor : esperando ? (c.estado === "esperando" && Math.floor(tempo * 1.2) % 2 ? "💅" : humor) : "";
+  }
+  MESAS.forEach((m, i) => {
+    const el = etiquetasMesa[i], t = naTela(m.x, 4, m.z);
+    el.style.display = i >= estado.mesas && t.visivel && !atendendo ? "" : "none";
+    el.innerHTML = `<div class="mesaTrancada">${i === estado.mesas ? `🔒 Nova mesa: ${PRECO_MESA[i]} 🪙` : "🔒"}</div>`;
+    el.style.left = t.x + "px"; el.style.top = t.y + "px";
+  });
+}
+
+let interacaoAtual = null;
+const promptEl = document.getElementById("prompt");
+promptEl.addEventListener("click", () => { if (interacaoAtual && !pausado()) interacaoAtual.acao(); });
+function atualizarInteracao() {
+  const opcoes = [];
+  for (const c of clientes) {
+    if (c.estado === "esperando") opcoes.push({ x: c.pos.x, z: c.pos.z, y: 7.3, objeto: c.nome, texto: "Levar até a mesa", acao: () => levarParaMesa(c) });
+    if (c.estado === "mesa") opcoes.push({ x: c.pos.x, z: c.pos.z, y: 7.2, objeto: c.nome, texto: "Fazer as unhas 💅", acao: () => abrirAtendimento(c) });
+  }
+  if (estado.mesas < MESAS.length) {
+    const m = MESAS[estado.mesas];
+    opcoes.push({ x: m.x, z: m.z, y: 5.2, objeto: "Mesa nova", texto: `Comprar (${PRECO_MESA[estado.mesas]} 🪙)`, acao: () => abrirLoja("mesas") });
+  }
+  let melhor = null, dist = 6;
+  for (const o of opcoes) {
+    const d = Math.hypot(o.x - jogador.pos.x, o.z - jogador.pos.z) + (o.objeto === "Mesa nova" ? 2 : 0); // cliente tem prioridade
+    if (d < dist) { dist = d; melhor = o; }
+  }
+  interacaoAtual = pausado() ? null : melhor;
+  if (!interacaoAtual) { promptEl.style.display = "none"; return; }
+  const t = naTela(interacaoAtual.x, interacaoAtual.y, interacaoAtual.z);
+  promptEl.style.display = t.visivel ? "flex" : "none";
+  promptEl.style.left = t.x + "px"; promptEl.style.top = t.y + "px";
+  document.getElementById("promptObjeto").textContent = interacaoAtual.objeto;
+  document.getElementById("promptAcao").textContent = interacaoAtual.texto;
+}
+function flutuar(texto, x, y, z, cor) {
+  const t = naTela(x, y, z), el = document.createElement("div");
+  el.className = "flutuante"; el.textContent = texto; el.style.left = t.x + "px"; el.style.top = t.y + "px";
+  if (cor) el.style.color = cor;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1900);
+}
+
+// ==================== ATENDIMENTO (abre a tela de unhas) ====================
+const telaUnhas = document.getElementById("telaUnhas"), frame = document.getElementById("frameUnhas");
+function abrirAtendimento(c) {
+  atendendo = c; teclas.clear();
+  frame.src = "index.html?salao=1&cliente=" + encodeURIComponent(c.nome);
+  telaUnhas.style.display = "block";
+}
+function fecharAtendimento() { telaUnhas.style.display = "none"; frame.src = "about:blank"; atendendo = null; cv.focus(); }
+window.addEventListener("message", e => {
+  const msg = e.data || {};
+  if (!atendendo) return;
+  const c = atendendo;
+  if (msg.tipo === "atendimentoCancelado") { fecharAtendimento(); return; }
+  if (msg.tipo !== "atendimentoFim") return;
+  fecharAtendimento();
+  const bonus = msg.estrelas >= 3 ? charme() : 0, total = msg.ganho + bonus;
+  estado.moedas += total; salvar();
+  const pos = c.pos.clone();
+  irEmbora(c, msg.estrelas >= 5 ? "😍" : msg.estrelas >= 4 ? "😊" : msg.estrelas >= 3 ? "🙂" : "😕");
+  setTimeout(() => {
+    flutuar(`+${total} 🪙`, pos.x, 7, pos.z);
+    if (bonus) setTimeout(() => flutuar(`+${bonus} de charme ✨`, pos.x, 7, pos.z, "#f3d1ff"), 350);
+  }, 50);
+});
+
+// ==================== LOJA ====================
+let abaLoja = "mesas";
+function abrirLoja(aba) { abaLoja = aba || abaLoja; montarLoja(); document.getElementById("modalLoja").style.display = "flex"; lojaAberta = true; teclas.clear(); }
+document.getElementById("botaoLoja").onclick = () => abrirLoja();
+document.getElementById("fecharLoja").onclick = () => { document.getElementById("modalLoja").style.display = "none"; lojaAberta = false; cv.focus(); };
+document.querySelectorAll(".aba").forEach(b => b.onclick = () => { abaLoja = b.dataset.aba; montarLoja(); });
+function comprar(preco, acao) {
+  if (estado.moedas < preco) { aviso(`Faltam ${preco - estado.moedas} moedas 🪙. Atenda mais clientes!`); return; }
+  estado.moedas -= preco; acao(); salvar(); montarLoja();
+}
+function card({ icone, amostra, nome, detalhe, botao, desativado, comprado, onclick }) {
+  const d = document.createElement("div"); d.className = "card" + (comprado ? " comprado" : "");
+  d.innerHTML = (amostra ? `<div class="amostra" style="background:${amostra}"></div>` : `<div class="icone">${icone}</div>`)
+    + `<b>${nome}</b>${detalhe ? `<small>${detalhe}</small>` : ""}<button class="botao">${botao}</button>`;
+  const b = d.querySelector("button"); b.disabled = !!desativado; b.onclick = onclick;
+  return d;
+}
+function montarLoja() {
+  document.querySelectorAll(".aba").forEach(b => b.classList.toggle("sel", b.dataset.aba === abaLoja));
+  const lista = document.getElementById("itensLoja"); lista.innerHTML = "";
+  if (abaLoja === "mesas") {
+    for (let i = 1; i < MESAS.length; i++) {
+      const tem = i < estado.mesas, proxima = i === estado.mesas;
+      lista.appendChild(card({
+        icone: "🪑", nome: `Mesa ${i + 1}`, detalhe: "Mais mesas = mais clientes chegando",
+        botao: tem ? "✔ Comprada" : proxima ? `${PRECO_MESA[i]} 🪙` : "🔒 Compre a anterior",
+        desativado: !proxima, comprado: tem,
+        onclick: () => comprar(PRECO_MESA[i], () => { estado.mesas++; aviso(`Mesa ${i + 1} nova no salão! 🎉`); }),
+      }));
+    }
+  } else if (abaLoja === "decoracao") {
+    for (const d of DECOS) {
+      const tem = temDeco(d.id);
+      lista.appendChild(card({
+        icone: d.emoji, nome: d.nome, detalhe: `✨ +${d.charme} de charme`,
+        botao: tem ? "✔ No salão" : `${d.preco} 🪙`, desativado: tem, comprado: tem,
+        onclick: () => comprar(d.preco, () => { estado.decos.push(d.id); aviso(`${d.nome} no salão! ✨`); }),
+      }));
+    }
+  } else {
+    const secao = t => { const h = document.createElement("div"); h.className = "secao"; h.textContent = t; lista.appendChild(h); };
+    secao("🧱 Cor da parede");
+    for (const p of PAREDES) {
+      const tem = estado.paredes.includes(p.id), usando = estado.parede === p.id;
+      lista.appendChild(card({
+        amostra: `linear-gradient(${p.cor} 75%, ${p.faixa} 75%)`, nome: p.nome,
+        botao: usando ? "✔ Usando" : tem ? "Usar" : `${p.preco} 🪙`, desativado: usando, comprado: tem,
+        onclick: () => tem ? (estado.parede = p.id, salvar(), montarLoja()) : comprar(p.preco, () => { estado.paredes.push(p.id); estado.parede = p.id; }),
+      }));
+    }
+    secao("🟪 Piso");
+    for (const p of PISOS) {
+      const tem = estado.pisos.includes(p.id), usando = estado.piso === p.id;
+      lista.appendChild(card({
+        amostra: p.amostra, nome: p.nome,
+        botao: usando ? "✔ Usando" : tem ? "Usar" : `${p.preco} 🪙`, desativado: usando, comprado: tem,
+        onclick: () => tem ? (estado.piso = p.id, salvar(), montarLoja()) : comprar(p.preco, () => { estado.pisos.push(p.id); estado.piso = p.id; }),
+      }));
+    }
+  }
+}
+
+// ==================== LOOP ====================
+const relogio = new THREE.Clock();
+function loop() {
+  const dt = Math.min(.05, relogio.getDelta());
+  tempo += dt;
+  if (!pausado()) { moverJogador(dt); atualizarClientes(dt); }
+  baloes.forEach((b, i) => { b.position.y += Math.sin(tempo * 2 + i) * .004; });
+  if (rabo) rabo.rotation.y = Math.sin(tempo * 2) * .5;
+  atualizarCamera();
+  atualizarEtiquetas();
+  atualizarInteracao();
+  renderer.render(cena, camera);
+  requestAnimationFrame(loop);
+}
+atualizarTopo(); atualizarCena();
+document.getElementById("carregando").remove();
+cv.focus();
+loop();
+
+// para testes
+window.salao = { estado, clientes: () => clientes, jogador, cam, novaCliente, levarParaMesa, abrirAtendimento, salvar };
+</script>
+</body>
+</html>

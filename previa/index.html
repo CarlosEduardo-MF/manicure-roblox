@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salão de Unhas: prévia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Fredoka", "Trebuchet MS", sans-serif; color: #642855;
+    background: linear-gradient(#ffd6ea, #f4a3cb); user-select: none;
+  }
+  button, select { font-family: inherit; color: inherit; }
+  .painel {
+    position: absolute; background: #fff; border-radius: 18px; border: 2px solid #ffb4d7;
+    padding: 1.4vh 0.9vw; display: flex; flex-direction: column; gap: 0.9vh;
+  }
+  .painel h2 { font-size: clamp(12px, 2.3vh, 22px); text-align: center; font-weight: 600; }
+  #pedido {
+    position: absolute; left: 50%; top: 1.5vh; transform: translateX(-50%);
+    width: 54vw; height: 10.5vh; background: #fff; border: 3px solid #ff5aa0; border-radius: 16px;
+    display: flex; align-items: center; gap: 1vw; padding: 0 1.2vw;
+    font-size: clamp(12px, 2.4vh, 24px); line-height: 1.25;
+  }
+  #textoPedido { flex: 1; }
+  #amostra { height: 6.5vh; aspect-ratio: 1; border-radius: 50%; border: 2px solid #642855; flex-shrink: 0; }
+  #dica {
+    position: absolute; left: 50%; top: 12.6vh; transform: translateX(-50%); width: 54vw;
+    text-align: center; font-size: clamp(11px, 2vh, 19px); color: #965082; font-family: system-ui, sans-serif;
+    transition: color .2s;
+  }
+  #dica.aviso { color: #e0245e; font-weight: 600; }
+  #irSalao {
+    position: absolute; left: 2vw; top: 8.5vh; font-size: clamp(11px, 2vh, 18px); background: #ff5aa0; color: #fff;
+    border-radius: 12px; padding: 0.8vh 0.8vw; border: none; cursor: pointer;
+  }
+  #moedas { position: absolute; right: 2vw; top: 3vh; font-size: clamp(16px, 4vh, 40px); }
+  #modo {
+    position: absolute; left: 2vw; top: 3vh; font-size: clamp(11px, 2vh, 18px); background: #fff;
+    border-radius: 12px; padding: 0.8vh 0.8vw; border: 2px dashed #ff5aa0; cursor: pointer;
+  }
+  #esq { left: 1.5vw; top: 16.5vh; width: 21vw; height: 72vh; }
+  #dir { left: 77.5vw; top: 16.5vh; width: 21vw; height: 72vh; }
+  .grade3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8vh 0.6vw; justify-items: center; }
+  .esmalte {
+    width: min(3.8vw, 6vh); aspect-ratio: 1; border-radius: 50%; cursor: pointer;
+    border: 1.5px solid #ebc8dc; transition: transform .1s;
+  }
+  .item {
+    width: min(4.2vw, 6.8vh); aspect-ratio: 1; border-radius: 12px; cursor: pointer; background: #ffebf5;
+    border: 1.5px solid #ebc8dc; font-size: min(2.3vw, 3.8vh); display: flex; align-items: center;
+    justify-content: center; overflow: hidden; transition: transform .1s;
+  }
+  .item canvas { height: 90%; image-rendering: pixelated; }
+  .item.quadrado canvas { height: 80%; }
+  .esmalte:hover, .item:hover, .aba:hover { transform: scale(1.06); }
+  .linha { display: flex; gap: 0.5vw; }
+  .linha > * { flex: 1; }
+  .aba, .tipo {
+    background: #ffebf5; border: 1.5px solid #ebc8dc; border-radius: 12px; cursor: pointer;
+    font-size: clamp(10px, 1.9vh, 18px); padding: 0.7vh 0.2vw; transition: transform .1s; white-space: nowrap;
+  }
+  .aba, .tipo { padding: 0.5vh 0; }
+  #ferramentas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8vh 0.3vw; }
+  .ferr {
+    display: flex; flex-direction: column; align-items: center; gap: 0.3vh; cursor: pointer;
+    font-size: clamp(10px, 1.7vh, 16px); transition: transform .1s;
+  }
+  .ferr:hover { transform: scale(1.07); }
+  .ferr .circulo {
+    width: min(4.6vw, 7.2vh); aspect-ratio: 1; border-radius: 50%; background: #ffebf5;
+    border: 2px solid #ebc8dc; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .ferr .circulo canvas { width: 85%; height: 85%; }
+  .ferr.sel { border: none !important; background: none !important; font-weight: 600; color: #e0247a; }
+  .ferr.sel .circulo { border: 3px solid #ff5aa0; background: #ffd6ea; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #ffb4d7; }
+  #opcoes { display: flex; flex-direction: column; gap: 0.8vh; min-height: 14vh; }
+  .opcaoLinha { display: flex; gap: 0.4vw; justify-content: center; flex-wrap: wrap; }
+  .bolinhaGlitter {
+    width: min(2.8vw, 4.4vh); aspect-ratio: 1; border-radius: 50%; cursor: pointer; border: 2px solid #ebc8dc;
+  }
+  #coresGlitter { display: grid; grid-template-columns: repeat(4, auto); justify-content: center; gap: 0.7vh 0.7vw; }
+  .bolinhaGlitter.sel { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ff5aa0; }
+  .sel { border: 3px solid #ff5aa0 !important; }
+  .sel:not(.esmalte):not(.ferr):not(.bolinhaGlitter):not(.frasco) { background: #ffd6ea !important; }
+  .esmalte.sel { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #ff5aa0; }
+  #gradeAdesivos { overflow-y: auto; flex: 1; align-content: start; padding: 0.4vh 0; }
+  select {
+    width: 100%; font-size: clamp(11px, 2vh, 18px); padding: 0.5vh; border-radius: 10px;
+    border: 1.5px solid #ebc8dc; background: #ffebf5;
+  }
+  .cabine {
+    background: linear-gradient(90deg, #8a5cff, #c05cff); color: #fff; border: none; border-radius: 12px;
+    font-size: clamp(12px, 2.3vh, 22px); padding: 0.9vh 0; cursor: pointer;
+  }
+  .cabine:hover { filter: brightness(1.1); }
+  #areaMao {
+    position: absolute; left: 23.5vw; top: 15.5vh; width: 53vw; height: 68vh;
+    display: flex; align-items: center; justify-content: center;
+  }
+  canvas#mao { touch-action: none; cursor: none; }
+  #barraEsmaltes {
+    position: absolute; left: 23.5vw; width: 53vw; bottom: 1vh; height: 15vh; display: flex; align-items: flex-end;
+    justify-content: center; gap: 0.2vw; padding: 0 1vw 1.2vh;
+    background: linear-gradient(transparent 55%, #fff 55%); border-radius: 0 0 18px 18px;
+  }
+  #barraEsmaltes::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.4vh; background: #ff9cc8; border-radius: 0 0 18px 18px;
+  }
+  .frasco { height: 13vh; cursor: pointer; transition: transform .15s; position: relative; z-index: 1; }
+  .frasco canvas { height: 100%; display: block; }
+  .frasco.sel { border: none !important; background: none !important; }
+  .frasco:hover { transform: translateY(-0.8vh) scale(1.06); }
+  .frasco.sel { transform: translateY(-1.6vh) scale(1.12); filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 10px #ff5aa0); }
+  #pronto { position: static; transform: none; width: 100%; height: 7vh; }
+  #luzCabine {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column;
+    gap: 2vh; background: radial-gradient(circle, rgba(170,110,255,.55), rgba(110,60,220,.25) 60%, transparent 75%);
+    color: #fff; font-size: clamp(18px, 4vh, 40px); text-shadow: 0 0 10px #6a2bd9; border-radius: 30px;
+  }
+  #barraCabine { width: 40%; height: 2vh; background: rgba(255,255,255,.35); border-radius: 99px; overflow: hidden; }
+  #barraCabine div { height: 100%; width: 0; background: #fff; }
+  .grande {
+    position: absolute; left: 50%; bottom: 1.5vh; transform: translateX(-50%); width: 20vw; height: 7.5vh;
+    background: #ff5aa0; color: #fff; border: none; border-radius: 14px; cursor: pointer;
+    font-size: clamp(16px, 3.4vh, 32px);
+  }
+  .grande:hover { filter: brightness(1.08); }
+  .fundoModal {
+    position: absolute; inset: 0; background: rgba(0,0,0,.55); display: none; align-items: center; justify-content: center;
+  }
+  .caixa {
+    background: #fff; border: 4px solid #ff5aa0; border-radius: 24px; padding: 2.5vh 2.5vw;
+    display: flex; flex-direction: column; align-items: center; gap: 1vh;
+    animation: pop .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes pop { from { transform: scale(.7); } to { transform: scale(1); } }
+  #resultado { width: 46vw; height: 86vh; }
+  #rTitulo { font-size: clamp(16px, 3.4vh, 32px); text-align: center; }
+  #rEstrelas { font-size: clamp(22px, 6vh, 56px); min-height: 7vh; }
+  #rNota { font-family: system-ui, sans-serif; font-size: clamp(13px, 2.4vh, 22px); }
+  #rLinhas { width: 100%; font-family: system-ui, sans-serif; font-size: clamp(11px, 2.1vh, 20px); display: flex; flex-direction: column; gap: 0.8vh; }
+  #rMoedas { color: #c88c00; font-size: clamp(16px, 3.4vh, 32px); margin-top: auto; }
+  .caixa .grande { position: static; transform: none; width: 65%; }
+  #gradeEditor {
+    display: grid; grid-template-columns: repeat(12, 1fr); width: min(36vh, 30vw); aspect-ratio: 1;
+    border: 2px solid #ebc8dc; touch-action: none; cursor: crosshair;
+    background: repeating-conic-gradient(#f3f3f3 0% 25%, #fff 0% 50%) 0 0 / 16.66% 16.66%;
+  }
+  #gradeEditor div { border: 0.5px solid rgba(0,0,0,.06); }
+  #paletaEditor { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.6vh 0.5vw; }
+  #paletaEditor .esmalte { width: min(3vw, 4.8vh); }
+  #botoesEditor { display: flex; gap: 1vw; width: 100%; }
+  #botoesEditor button { flex: 1; position: static; transform: none; height: 6vh; font-size: clamp(13px, 2.4vh, 22px); }
+  .secundario { background: #ffebf5 !important; color: #642855 !important; border: 1.5px solid #ebc8dc !important; }
+</style>
+</head>
+<body>
+
+<button id="modo"></button>
+<button id="irSalao">🏠 Ir para o salão</button>
+<div id="pedido"><span id="textoPedido"></span><div id="amostra"></div></div>
+<div id="dica"></div>
+<div id="moedas">🪙 0</div>
+
+<div class="painel" id="esq">
+  <h2>💅 Tipo de esmalte</h2>
+  <div class="linha">
+    <button class="tipo" data-gel="0">Comum</button>
+    <button class="tipo" data-gel="1">Em gel 💡</button>
+  </div>
+  <h2 style="margin-top:0.5vh">⭐ Adesivos</h2>
+  <div class="linha">
+    <button class="aba" data-aba="emoji">Emoji</button>
+    <button class="aba" data-aba="padrao">Padrões</button>
+    <button class="aba" data-aba="meus">Meus</button>
+  </div>
+  <div class="grade3" id="gradeAdesivos"></div>
+</div>
+
+<div class="painel" id="dir">
+  <h2>🧰 Ferramentas</h2>
+  <div id="ferramentas"></div>
+  <div id="opcoes">
+    <div id="opcoesFormato">
+      <h2>📐 Formato da unha</h2>
+      <select id="formato"></select>
+    </div>
+    <div id="opcoesGlitter" style="display:none">
+      <h2>✨ Glitter</h2>
+      <div class="opcaoLinha" id="coresGlitter"></div>
+    </div>
+  </div>
+  <button class="cabine" id="botaoCabine" style="margin-top:auto">💡 Cabine LED</button>
+  <button class="grande" id="pronto">PRONTO! 💅</button>
+</div>
+
+<div id="areaMao">
+  <canvas id="mao"></canvas>
+  <div id="luzCabine"><div id="textoCabine">💡 Secando...</div><div id="barraCabine"><div></div></div></div>
+</div>
+
+<div id="barraEsmaltes"></div>
+
+<div class="fundoModal" id="modalResultado">
+  <div class="caixa" id="resultado">
+    <div id="rTitulo"></div>
+    <div id="rEstrelas"></div>
+    <div id="rNota"></div>
+    <div id="rLinhas"></div>
+    <div id="rMoedas"></div>
+    <button class="grande" id="rProxima">Próxima cliente ➜</button>
+  </div>
+</div>
+
+<div class="fundoModal" id="modalEditor">
+  <div class="caixa">
+    <h2>✏️ Criar adesivo</h2>
+    <div id="gradeEditor"></div>
+    <div id="paletaEditor"></div>
+    <div id="botoesEditor">
+      <button class="grande secundario" id="edCancelar">Cancelar</button>
+      <button class="grande secundario" id="edLimpar">Limpar</button>
+      <button class="grande" id="edSalvar">Salvar ✔</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== CONFIGURAÇÕES ====================
+const ESMALTES = [
+  ["Rosa", [255,105,180]], ["Vermelho", [220,30,60]], ["Roxo", [150,70,220]],
+  ["Azul", [60,140,255]], ["Verde-água", [60,210,180]], ["Amarelo", [255,215,60]],
+  ["Laranja", [255,140,50]], ["Lilás", [200,160,255]], ["Preto", [30,30,35]],
+  ["Branco", [250,250,250]], ["Nude", [215,165,145]], ["Dourado", [212,175,55]],
+].map(([nome, c]) => ({ nome, rgb: c, css: `rgb(${c.join(",")})` }));
+const EMOJIS = ["⭐", "💖", "🌸", "✨", "🦋", "🍓", "🌈", "🍒", "👑"];
+const PADROES = [
+  { id: "francesinha", nome: "Francesinha" },
+  { id: "listras", nome: "Listras" },
+  { id: "bolinhas", nome: "Bolinhas" },
+  { id: "xadrez", nome: "Xadrez" },
+  { id: "zigue", nome: "Zigue-zague" },
+  { id: "coracao", nome: "Coração" },
+];
+const CLIENTES = ["Ana","Bia","Luna","Sofia","Mel","Clara","Duda","Lara","Nina","Maya"];
+const RAIO_FERRAMENTA = 0.22; // tamanho da área das ferramentas (em relação à largura da unha)
+
+// Tipos de glitter
+const GLITTERS = [
+  { nome: "Dourado",    cores: ["#ffd84d", "#ffe98a", "#d4af37", "#fff3c4"] },
+  { nome: "Prateado",   cores: ["#ffffff", "#e3e7ec", "#b9c0c8", "#f4f6f8"] },
+  { nome: "Rosa",       cores: ["#ff8fc4", "#ffc2e0", "#ff5aa0", "#ffe0ef"] },
+  { nome: "Arco-íris",  cores: ["#ff6b6b", "#ffd93d", "#6bcb77", "#4d96ff", "#c77dff"] },
+  { nome: "Azul",       cores: ["#7fd3ff", "#4d96ff", "#c9ecff", "#ffffff"] },
+  { nome: "Roxo",       cores: ["#c77dff", "#9d4edd", "#e0aaff", "#ffffff"] },
+  { nome: "Verde",      cores: ["#6bcb77", "#a8e6b0", "#2fa84f", "#ffffff"] },
+  { nome: "Vermelho",   cores: ["#ff4d6d", "#ff8fa3", "#c9184a", "#ffffff"] },
+];
+
+// Formatos de unha: "tip" = onde fica a ponta, "hw" = meia-largura da ponta até a base
+const FORMATOS = {
+  quadrada:  { nome: "Quadrada",             tip: .22, hw: t => .5 },
+  squoval:   { nome: "Quadrada arredondada", tip: .20, hw: t => .5 * Math.pow(1 - Math.pow(1 - t, 4), .25) },
+  redonda:   { nome: "Redonda",              tip: .28, hw: t => .5 * Math.sqrt(1 - (1 - t) ** 2) },
+  oval:      { nome: "Oval",                 tip: .12, hw: t => .5 * Math.sqrt(1 - (1 - t) ** 2) },
+  amendoada: { nome: "Amendoada",            tip: .09, hw: t => .5 * Math.pow(t, .65) },
+  bailarina: { nome: "Bailarina",            tip: .10, hw: t => .15 + .35 * t },
+  stiletto:  { nome: "Stiletto",             tip: .06, hw: t => .5 * t },
+};
+
+const FERRAMENTAS = [
+  { id: "alicate",  texto: "Cutícula", dica: "Arraste em cima das pelinhas brancas na base da unha." },
+  { id: "cortador", texto: "Cortador", dica: "Clique na unha na altura em que quer cortar." },
+  { id: "lixa",     texto: "Lixa",     dica: "Escolha o formato e passe a lixa na ponta: ela para sozinha no tracejado!" },
+  { id: "fibra",    texto: "Fibra",    dica: "Arraste a partir da ponta para alongar com fibra. Depois: cabine!" },
+  { id: "gel",      texto: "Gel",      dica: "Arraste a partir da ponta para alongar com gel. Depois: cabine!" },
+  { id: "pincel",   texto: "Pincel",   dica: "Segure e arraste para pintar. Cuidado para não sujar a pele!" },
+  { id: "algodao",  texto: "Algodão",  dica: "Arraste sobre a pele para limpar os borrões." },
+  { id: "acetona",  texto: "Acetona",  dica: "Arraste sobre a unha para tirar o esmalte e a decoração." },
+  { id: "adesivo",  texto: "Adesivo",  dica: "Escolha um adesivo e clique na unha para colar." },
+  { id: "glitter",  texto: "Glitter",  dica: "Escolha a cor do glitter e arraste por cima da unha." },
+  { id: "topcoat",  texto: "Top coat", dica: "Clique em cada unha para dar o brilho final." },
+];
+
+const COR_PELE = "rgb(245,200,170)", COR_PELE_SOMBRA = "rgb(220,170,140)", COR_UNHA = "rgb(252,222,215)";
+const COLUNAS = 24, LINHAS = 56, BASE = .45; // a parte de baixo da unha (a partir de BASE) nunca muda
+const MAX_BORROES = 150, MAX_ADESIVOS = 3, TAM_EDITOR = 12;
+const FRASES = ["Não era isso que eu pedi... 😢", "Hmm, dava pra caprichar mais 😕", "Gostei! 🙂", "Ficou lindo! 😊", "AMEI!! Ficou perfeito! 😍"];
+
+const DEDOS = [
+  { x: .15,  topo: .40, l: .11,  base: .82 },
+  { x: .285, topo: .29, l: .12,  base: .82 },
+  { x: .42,  topo: .23, l: .125, base: .82 },
+  { x: .555, topo: .28, l: .12,  base: .82 },
+  { x: .725, topo: .57, l: .13,  base: .95 }, // polegar
+];
+const PALMA = { x: .13, y: .66, w: .62, h: .34 };
+
+// ==================== SALÃO ====================
+// Quando esta tela é aberta pelo salão (salao.html), a cliente vem de lá e o resultado volta para lá
+const PARAMS = new URLSearchParams(location.search);
+const NO_SALAO = PARAMS.has("salao");
+let ultimoResultado = null;
+
+// ==================== ESTADO ====================
+let modo = "clientes";
+let ferramenta = "pincel", corAtual = 0, tipoGel = false, formatoSel = "quadrada";
+let glitterCor = 0;
+let abaAdesivo = "emoji", selAdesivo = { tipo: "emoji", i: 0 };
+let moedas = Number(localStorage.getItem("moedas") || 0);
+let meusAdesivos = JSON.parse(localStorage.getItem("meusAdesivos") || "[]");
+let pedido = null, bloqueado = false, pintando = false, ultimoPonto = null, ultimoBorrao = null, hover = null;
+let unhas = [], borroes = [], flutuantes = [];
+
+// ==================== FORMATO DA UNHA ====================
+function naBase(u, v) {
+  if (u < 0 || u > 1 || v < BASE || v > 1) return false;
+  const vb = (v - BASE) / (1 - BASE), dx = (u - .5) / .5;
+  if (vb > .86) { const dy = (vb - .86) / .14; return dx*dx + dy*dy <= 1; }
+  return true;
+}
+function naForma(f, u, v) {
+  if (u < 0 || u > 1 || v < 0 || v > 1) return false;
+  if (v >= BASE) return naBase(u, v);
+  const F = FORMATOS[f];
+  if (v < F.tip) return false;
+  return Math.abs(u - .5) <= F.hw((v - F.tip) / (BASE - F.tip)) + 1e-9;
+}
+
+// Unha natural da cliente: comprida e torta, ou curtinha (para alongar)
+function novaUnha(curta) {
+  const ruido = []; let r = 0;
+  for (let c = 0; c < COLUNAS; c++) { r = r * .6 + (Math.random() - .5) * .9; ruido.push(r); }
+  const grid = [];
+  for (let l = 0; l < LINHAS; l++) {
+    const linha = [];
+    for (let c = 0; c < COLUNAS; c++) {
+      const u = (c + .5) / COLUNAS, v = (l + .5) / LINHAS;
+      let existe;
+      if (v >= BASE) existe = naBase(u, v);
+      else if (curta) existe = v >= .40 && Math.abs(u - .5) <= .5 * Math.sqrt(1 - (1 - (v - .40) / (BASE - .40)) ** 2);
+      else {
+        const t = (v - .03) / (BASE - .03);
+        existe = t >= 0 && Math.abs(u - .5) <= .5 * Math.pow(1 - Math.pow(1 - t, 4), .25)
+          && v >= Math.max(.02, .055 + ruido[c] * .035);
+      }
+      linha.push({ c, l, u, v, existe, base: v >= BASE, mat: "natural", curado: true, cor: null, gel: false, seco: true, deco: null, glitter: null });
+    }
+    grid.push(linha);
+  }
+  const cuticulas = [];
+  for (let i = 0; i < 9; i++) {
+    const u = .1 + i * .1, dx = (u - .5) / .5;
+    const vb = .86 + .14 * Math.sqrt(Math.max(0, 1 - dx * dx));
+    cuticulas.push({ u, v: BASE + (1 - BASE) * vb - .012 - Math.random() * .015, r: .06 + Math.random() * .04 });
+  }
+  return { grid, cuticulas, totalCuticulas: cuticulas.length, adesivos: [], padroes: [], topcoat: false, topcoatT: 0 };
+}
+
+// ==================== TELA DA MÃO ====================
+const cv = document.getElementById("mao"), ctxMao = cv.getContext("2d");
+let ctx = ctxMao; // os desenhos usam "ctx" (trocado na hora de desenhar os ícones)
+const TAMANHO_MAO = .9; // tamanho da mão dentro da área do meio (1 = ocupa tudo)
+let W = 0, H = 0, CW = 0, CH = 0, OX = 0, OY = 0;
+function layout() {
+  const area = document.getElementById("areaMao").getBoundingClientRect();
+  CW = area.width; CH = area.height;
+  let h = CH * TAMANHO_MAO, w = h * .85;
+  if (w > CW * TAMANHO_MAO) { w = CW * TAMANHO_MAO; h = w / .85; }
+  W = w; H = h; OX = (CW - w) / 2; OY = (CH - h) / 2 + CH * .03;
+  const dpr = window.devicePixelRatio || 1;
+  cv.style.width = CW + "px"; cv.style.height = CH + "px";
+  cv.width = CW * dpr; cv.height = CH * dpr;
+  ctxMao.setTransform(dpr, 0, 0, dpr, dpr * OX, dpr * OY);
+  DEDOS.forEach((d, i) => {
+    d.px = d.x * W; d.py = d.topo * H; d.pw = d.l * W; d.ph = (d.base - d.topo) * H;
+    const u = unhas[i]; if (!u) return;
+    u.w = .78 * d.pw; u.h = u.w * 2.3;
+    u.x = d.px + (d.pw - u.w) / 2; u.y = d.py + .03 * d.ph - BASE * u.h;
+  });
+}
+window.addEventListener("resize", layout);
+
+const raioPincel = () => RAIO_FERRAMENTA * unhas[2].w;
+const dentroRet = (p, x, y, w, h) => p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h;
+function celulaEm(unha, u, v) {
+  const c = Math.floor(u * COLUNAS), l = Math.floor(v * LINHAS);
+  if (c < 0 || c >= COLUNAS || l < 0 || l >= LINHAS) return null;
+  return unha.grid[l][c];
+}
+function acharUnha(p) {
+  for (const unha of unhas) {
+    if (dentroRet(p, unha.x, unha.y, unha.w, unha.h)) {
+      const u = (p.x - unha.x) / unha.w, v = (p.y - unha.y) / unha.h, cel = celulaEm(unha, u, v);
+      return { unha, u, v, cel, dentro: !!(cel && cel.existe) };
+    }
+  }
+  return null;
+}
+function sobrePele(p) {
+  if (dentroRet(p, PALMA.x * W, PALMA.y * H, PALMA.w * W, PALMA.h * H)) return true;
+  return DEDOS.some(d => dentroRet(p, d.px, d.py, d.pw, d.ph));
+}
+function paraCadaCelula(unha, p, raio, fn) {
+  const cw = unha.w / COLUNAS, ch = unha.h / LINHAS;
+  const c0 = Math.max(0, Math.floor((p.x - raio - unha.x) / cw)), c1 = Math.min(COLUNAS - 1, Math.floor((p.x + raio - unha.x) / cw));
+  const l0 = Math.max(0, Math.floor((p.y - raio - unha.y) / ch)), l1 = Math.min(LINHAS - 1, Math.floor((p.y + raio - unha.y) / ch));
+  for (let l = l0; l <= l1; l++) for (let c = c0; c <= c1; c++) {
+    const dx = unha.x + (c + .5) * cw - p.x, dy = unha.y + (l + .5) * ch - p.y;
+    if (dx*dx + dy*dy <= raio*raio) fn(unha.grid[l][c]);
+  }
+}
+
+// ==================== AVISOS ====================
+const dica = document.getElementById("dica");
+let timerAviso = null, textoDicaAtual = "";
+function mostrarDica(t) { textoDicaAtual = t; if (!timerAviso) dica.textContent = t; }
+function aviso(t) {
+  dica.textContent = t; dica.classList.add("aviso");
+  clearTimeout(timerAviso);
+  timerAviso = setTimeout(() => { timerAviso = null; dica.classList.remove("aviso"); dica.textContent = textoDicaAtual; }, 2500);
+}
+function flutuar(texto, x, y) { flutuantes.push({ texto, x, y, t: performance.now() }); }
+
+// ==================== FERRAMENTAS ====================
+function limparPintura(cel) { cel.cor = null; cel.deco = null; cel.gel = false; cel.seco = true; cel.glitter = null; }
+
+function pintar(unha, p, raio) {
+  paraCadaCelula(unha, p, raio, cel => {
+    if (!cel.existe) return;
+    cel.cor = corAtual; cel.deco = null; cel.glitter = null; cel.gel = tipoGel; cel.seco = !tipoGel;
+  });
+}
+// A lixa só tira o que está FORA do formato escolhido: ela para sozinha no tracejado
+function lixar(unha, p, raio) {
+  let molhado = false, tirou = 0;
+  paraCadaCelula(unha, p, raio * 1.4, cel => {
+    if (!cel.existe || cel.base || naForma(formatoSel, cel.u, cel.v)) return;
+    if (!cel.curado) { molhado = true; return; }
+    cel.existe = false; limparPintura(cel); tirou++;
+    if (tirou % 3 === 1) poeira(unha.x + cel.u * unha.w, unha.y + cel.v * unha.h, "rgb(240,215,205)");
+  });
+  if (molhado) aviso("O alongamento ainda está mole! Use a cabine 💡 antes de lixar.");
+}
+
+// Pozinho que cai quando lixa ou corta
+let particulas = [];
+function poeira(x, y, cor) {
+  if (particulas.length > 300) return;
+  particulas.push({ x, y, vx: (Math.random() - .5) * 1.5, vy: -Math.random() * 1.2, t: performance.now(), cor, tam: 1.5 + Math.random() * 2 });
+}
+function cortar(unha, v, px, py) {
+  const vCorte = Math.min(v, BASE - .02);
+  const cortadas = [];
+  for (const linha of unha.grid) for (const cel of linha) if (cel.existe && !cel.base && cel.v < vCorte) cortadas.push(cel);
+  if (!cortadas.length) return;
+  if (cortadas.some(c => !c.curado)) { aviso("O alongamento ainda está mole! Use a cabine 💡 antes de cortar."); return; }
+  cortadas.forEach((c, i) => {
+    if (i % 4 === 0) poeira(unha.x + c.u * unha.w, unha.y + c.v * unha.h, corCelula(c));
+    c.existe = false; limparPintura(c);
+  });
+  flutuar("✂️ snip!", px, py);
+}
+function alongar(unha, p, raio, material) {
+  paraCadaCelula(unha, p, raio, cel => {
+    if (cel.existe || cel.base) return;
+    Object.assign(cel, { existe: true, mat: material, curado: false });
+    limparPintura(cel);
+  });
+}
+function tirarCuticula(unha, p, raio) {
+  const antes = unha.cuticulas.length;
+  unha.cuticulas = unha.cuticulas.filter(b =>
+    Math.hypot(unha.x + b.u * unha.w - p.x, unha.y + b.v * unha.h - p.y) > raio * .8 + b.r * unha.w);
+  if (unha.cuticulas.length < antes && unha.cuticulas.length === 0) flutuar("✔ sem cutícula!", p.x, p.y - 20);
+}
+// O glitter cobre os quadradinhos por onde passa, igual ao esmalte (dá para cobrir a unha toda)
+function adicionarGlitter(unha, p, raio) {
+  paraCadaCelula(unha, p, raio, cel => { if (cel.existe) cel.glitter = glitterCor; });
+}
+function removerPerto(lista, unha, p, raio) {
+  for (let i = lista.length - 1; i >= 0; i--) {
+    const it = lista[i];
+    if (Math.hypot(unha.x + it.u * unha.w - p.x, unha.y + it.v * unha.h - p.y) <= raio) lista.splice(i, 1);
+  }
+}
+function passarAcetona(unha, p, raio) {
+  paraCadaCelula(unha, p, raio, limparPintura);
+  removerPerto(unha.adesivos, unha, p, raio);
+  unha.topcoat = false;
+  if (!unha.grid.some(l => l.some(c => c.deco !== null))) unha.padroes = [];
+}
+
+// Padrões: decide se um quadradinho faz parte do desenho
+function padraoCobre(id, cel, topo) {
+  const { c, l, u, v } = cel;
+  switch (id) {
+    case "listras": return (c + l) % 8 < 3;
+    case "bolinhas": {
+      const cc = ((c + (Math.floor(l / 6) % 2) * 3) % 6) - 2.5, lc = (l % 6) - 2.5;
+      return cc*cc + lc*lc <= 2.6;
+    }
+    case "xadrez": return (Math.floor(c / 4) + Math.floor(l / 4)) % 2 === 0;
+    case "francesinha": return l - topo[c] < 7;
+    case "zigue": { const y0 = Math.round(.62 * LINHAS) - 2 + Math.abs((c % 8) - 4); return l >= y0 && l < y0 + 3; }
+    case "coracao": {
+      const X = (u - .5) / .3, Y = -((v - .7) * 2.3) / .3, a = X*X + Y*Y - 1;
+      return a*a*a - X*X*Y*Y*Y <= 0;
+    }
+  }
+  return false;
+}
+function topoDasColunas(grid) {
+  const topo = [];
+  for (let c = 0; c < COLUNAS; c++) {
+    let t = LINHAS;
+    for (let l = 0; l < LINHAS; l++) if (grid[l][c].existe) { t = l; break; }
+    topo.push(t);
+  }
+  return topo;
+}
+function aplicarPadrao(unha, id) {
+  const topo = topoDasColunas(unha.grid);
+  for (const linha of unha.grid) for (const cel of linha) {
+    if (cel.existe && padraoCobre(id, cel, topo)) cel.deco = corAtual;
+  }
+  if (!unha.padroes.includes(id)) unha.padroes.push(id);
+}
+function colocarAdesivo(unha, u, v) {
+  if (unha.adesivos.length >= MAX_ADESIVOS) { aviso("Essa unha já tem adesivos demais! 😅"); return; }
+  unha.adesivos.push({ tipo: selAdesivo.tipo, i: selAdesivo.i, u, v, t: performance.now() });
+}
+
+// Usa a ferramenta (para as que funcionam arrastando)
+function aplicarFerramenta(p) {
+  const raio = raioPincel(), a = acharUnha(p);
+  switch (ferramenta) {
+    case "pincel":
+      if (a && a.dentro) pintar(a.unha, p, raio);
+      else if (sobrePele(p)) criarBorrao(p, raio);
+      break;
+    case "glitter": if (a && a.dentro) adicionarGlitter(a.unha, p, raio); break;
+    case "acetona": if (a) passarAcetona(a.unha, p, raio); break;
+    case "algodao": limparBorroes(p, raio); break;
+    case "lixa": if (a) lixar(a.unha, p, raio); break;
+    case "alicate": if (a) tirarCuticula(a.unha, p, raio); break;
+    case "fibra": case "gel": if (a) alongar(a.unha, p, raio, ferramenta); break;
+  }
+}
+function tracar(de, para) {
+  const passo = Math.max(2, raioPincel() * .4);
+  const n = Math.max(1, Math.ceil(Math.hypot(para.x - de.x, para.y - de.y) / passo));
+  for (let i = 1; i <= n; i++) aplicarFerramenta({ x: de.x + (para.x - de.x) * i / n, y: de.y + (para.y - de.y) * i / n });
+}
+function criarBorrao(p, raio) {
+  if (borroes.length >= MAX_BORROES) return;
+  if (ultimoBorrao && Math.hypot(p.x - ultimoBorrao.x, p.y - ultimoBorrao.y) < raio * .7) return;
+  ultimoBorrao = p;
+  borroes.push({ u: p.x / W, v: p.y / H, r: raio * .8 / W, cor: ESMALTES[corAtual].rgb, morrendo: 0 });
+}
+function limparBorroes(p, raio) {
+  for (const b of borroes)
+    if (!b.morrendo && Math.hypot(b.u * W - p.x, b.v * H - p.y) <= raio * 1.3) b.morrendo = performance.now();
+}
+
+// ==================== CABINE ====================
+let cabine = null;
+const T_DESCE = 600, T_ENTRA = 700, T_SECA = 3000, T_SAI = 700, T_SOBE = 500;
+function usarCabine() {
+  if (bloqueado) return;
+  bloqueado = true; pintando = false; hover = null;
+  cabine = { t0: performance.now(), curado: false };
+}
+const suave = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+function estadoCabine(agora) {
+  const t = agora - cabine.t0;
+  const t1 = T_DESCE, t2 = t1 + T_ENTRA, t3 = t2 + T_SECA, t4 = t3 + T_SAI, t5 = t4 + T_SOBE;
+  const alto = H * .9;
+  let cabY = -(1 - suave(t / t1)) * alto;
+  if (t > t4) cabY = -suave((t - t4) / T_SOBE) * alto;
+  let maoY = -H * .14 * suave((t - t1) / T_ENTRA);
+  if (t > t3) maoY = -H * .14 * (1 - suave((t - t3) / T_SAI));
+  if (t >= t3 && !cabine.curado) {
+    cabine.curado = true;
+    for (const u of unhas) for (const linha of u.grid) for (const cel of linha) { cel.curado = true; cel.seco = true; }
+  }
+  if (t >= t5) {
+    cabine = null; bloqueado = false;
+    flutuar("✨ Curado!", W / 2, H * .3);
+  }
+  return { cabY, maoY, ligada: t > t2 && t < t3, progresso: Math.min(1, Math.max(0, (t - t2) / T_SECA)), resto: Math.ceil((t3 - t) / 1000) };
+}
+function desenharCabine(c, agora) {
+  const x0 = W * .03, x1 = W * .97, topo = -OY - 20 + c.cabY, fundo = H * .6 + c.cabY;
+  const larg = x1 - x0;
+  // luz roxa saindo por baixo
+  if (c.ligada) {
+    const g = ctx.createRadialGradient(W / 2, fundo, 10, W / 2, fundo, W * .6);
+    const pulso = .35 + .15 * Math.sin(agora / 200);
+    g.addColorStop(0, `rgba(170,100,255,${pulso})`); g.addColorStop(1, "rgba(170,100,255,0)");
+    ctx.fillStyle = g; ctx.fillRect(-OX, fundo - 10, CW, H);
+  }
+  // corpo da cabine
+  const corpo = ctx.createLinearGradient(x0, 0, x1, 0);
+  corpo.addColorStop(0, "#f3e6f1"); corpo.addColorStop(.5, "#ffffff"); corpo.addColorStop(1, "#ecdcec");
+  ctx.fillStyle = corpo; ctx.strokeStyle = "#d58ab6"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(x0, topo, larg, fundo - topo, [0, 0, 40, 40]); ctx.fill(); ctx.stroke();
+  // faixa rosa e abertura onde a mão entra
+  ctx.fillStyle = "#ff8fc4"; ctx.fillRect(x0 + 3, fundo - 46, larg - 6, 10);
+  ctx.fillStyle = "#6b3f73"; ctx.beginPath(); ctx.roundRect(x0 + 18, fundo - 30, larg - 36, 22, 11); ctx.fill();
+  // luzinhas LED
+  for (let i = 0; i < 12; i++) {
+    const lx = x0 + 30 + i * (larg - 60) / 11;
+    ctx.fillStyle = c.ligada ? (Math.sin(agora / 120 + i) > 0 ? "#e2c6ff" : "#b57bff") : "#d9c8de";
+    ctx.beginPath(); ctx.arc(lx, fundo - 19, 4, 0, Math.PI * 2); ctx.fill();
+  }
+  // painel com o tempo
+  const px = W / 2 - W * .17, py = fundo - H * .2, pw = W * .34, ph = H * .12;
+  ctx.fillStyle = "#4a2d52"; ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 14); ctx.fill();
+  ctx.fillStyle = c.ligada ? "#d7b4ff" : "#a68bb0"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = `600 ${ph * .34}px Fredoka, sans-serif`;
+  ctx.fillText(c.ligada ? `💡 LED  ${c.resto}s` : "💡 LED", W / 2, py + ph * .38);
+  ctx.fillStyle = "rgba(255,255,255,.2)"; ctx.beginPath(); ctx.roundRect(px + 14, py + ph * .7, pw - 28, ph * .14, 6); ctx.fill();
+  ctx.fillStyle = "#c77dff"; ctx.beginPath(); ctx.roundRect(px + 14, py + ph * .7, (pw - 28) * c.progresso, ph * .14, 6); ctx.fill();
+  // coraçãozinho no topo
+  ctx.font = `${H * .07}px sans-serif`; ctx.fillText("💗", W / 2, py - H * .09);
+}
+
+// Almofada atrás da mão (para a unha aparecer bem)
+function desenharAlmofada() {
+  const x = -W * .04, y = H * .05, w = W * 1.08, h = H * .93;
+  ctx.fillStyle = "rgba(90,30,70,.15)"; ctx.beginPath(); ctx.roundRect(x + 6, y + 8, w, h, 36); ctx.fill();
+  ctx.fillStyle = "#c97bb2"; ctx.beginPath(); ctx.roundRect(x, y, w, h, 36); ctx.fill();
+  ctx.strokeStyle = "#dc9fc9"; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.roundRect(x + 16, y + 16, w - 32, h - 32, 26); ctx.stroke();
+  ctx.setLineDash([8, 7]); ctx.strokeStyle = "#e9bfdc"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(x + 28, y + 28, w - 56, h - 56, 20); ctx.stroke(); ctx.setLineDash([]);
+}
+
+// ==================== DESENHO ====================
+const cacheMeus = [];
+function desenharMeuAdesivo(pixels) {
+  const c = document.createElement("canvas"); c.width = c.height = TAM_EDITOR;
+  const g = c.getContext("2d");
+  pixels.forEach((cor, i) => { if (cor >= 0) { g.fillStyle = ESMALTES[cor].css; g.fillRect(i % TAM_EDITOR, Math.floor(i / TAM_EDITOR), 1, 1); } });
+  return c;
+}
+meusAdesivos.forEach(p => cacheMeus.push(desenharMeuAdesivo(p)));
+
+function corCelula(cel) {
+  if (cel.deco !== null) return ESMALTES[cel.deco].css;
+  if (cel.cor !== null) return ESMALTES[cel.cor].css;
+  if (cel.mat === "fibra") return (cel.c + cel.l) % 2 ? "#f7f4ef" : "#e8e1d6";
+  if (cel.mat === "gel") return "rgb(255,226,238)";
+  return COR_UNHA;
+}
+
+function desenharContornoFormato(unha, f) {
+  const F = FORMATOS[f], pts = [];
+  for (let i = 0; i <= 30; i++) {
+    const v = F.tip + (BASE - F.tip) * i / 30, hw = F.hw(i / 30);
+    pts.push([unha.x + (.5 - hw) * unha.w, unha.y + v * unha.h, unha.x + (.5 + hw) * unha.w]);
+  }
+  ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = "#ff3d8b"; ctx.lineWidth = 2;
+  ctx.beginPath();
+  pts.slice().reverse().forEach(([xl, y], i) => i ? ctx.lineTo(xl, y) : ctx.moveTo(xl, y));
+  pts.forEach(([, y, xr]) => ctx.lineTo(xr, y));
+  ctx.stroke(); ctx.restore();
+}
+
+// Uma pecinha de glitter (losango), centrada no (0,0)
+function desenharGlitterPeca(s, cor) {
+  ctx.save(); ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = cor; ctx.fillRect(-s / 2.4, -s / 2.4, s / 1.2, s / 1.2);
+  ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fillRect(-s * .15, -s * .15, s * .12, s * .12);
+  ctx.restore();
+}
+
+function desenharUnha(unha, agora) {
+  const cw = unha.w / COLUNAS, ch = unha.h / LINHAS;
+  const brilho = .18 + .12 * Math.sin(agora / 250);
+  for (const linha of unha.grid) for (const cel of linha) {
+    if (!cel.existe) continue;
+    const x = unha.x + cel.c * cw, y = unha.y + cel.l * ch;
+    ctx.fillStyle = corCelula(cel); ctx.fillRect(x, y, cw + .6, ch + .6);
+    if (!cel.curado || (cel.gel && !cel.seco)) { ctx.fillStyle = `rgba(255,255,255,${brilho})`; ctx.fillRect(x, y, cw + .6, ch + .6); }
+  }
+  // contorno da unha, para ela aparecer bem
+  ctx.beginPath();
+  for (const linha of unha.grid) for (const cel of linha) {
+    if (!cel.existe) continue;
+    const x = unha.x + cel.c * cw, y = unha.y + cel.l * ch, g = unha.grid;
+    const vazio = (l, c) => l < 0 || l >= LINHAS || c < 0 || c >= COLUNAS || !g[l][c].existe;
+    if (vazio(cel.l - 1, cel.c)) { ctx.moveTo(x, y); ctx.lineTo(x + cw, y); }
+    if (vazio(cel.l + 1, cel.c)) { ctx.moveTo(x, y + ch); ctx.lineTo(x + cw, y + ch); }
+    if (vazio(cel.l, cel.c - 1)) { ctx.moveTo(x, y); ctx.lineTo(x, y + ch); }
+    if (vazio(cel.l, cel.c + 1)) { ctx.moveTo(x + cw, y); ctx.lineTo(x + cw, y + ch); }
+  }
+  ctx.strokeStyle = "rgba(160,90,90,.6)"; ctx.lineWidth = 1.3; ctx.stroke();
+  // glitter: cada quadradinho com glitter ganha pontinhos brilhantes (alguns piscam)
+  const piscar = Math.floor(agora / 180);
+  for (const linha of unha.grid) for (const cel of linha) {
+    if (!cel.existe || cel.glitter === null) continue;
+    const cores = GLITTERS[cel.glitter].cores;
+    const h = ((cel.c * 73856093) ^ (cel.l * 19349663)) >>> 0;
+    const x = unha.x + cel.c * cw, y = unha.y + cel.l * ch;
+    ctx.globalAlpha = .55; ctx.fillStyle = cores[h % cores.length]; ctx.fillRect(x, y, cw + .6, ch + .6);
+    ctx.globalAlpha = 1;
+    if (h % 3 !== 0) {
+      ctx.fillStyle = cores[(h >> 3) % cores.length];
+      ctx.fillRect(x + ((h >> 5) % 3) * cw * .2, y + ((h >> 7) % 3) * ch * .2, cw * .65, ch * .65);
+    }
+    if ((h + piscar) % 17 === 0) { ctx.fillStyle = "#fff"; ctx.fillRect(x + cw * .25, y + ch * .25, cw * .5, ch * .5); }
+  }
+  // cutículas
+  ctx.fillStyle = "rgba(255,238,228,.97)"; ctx.strokeStyle = "rgba(215,160,140,.9)"; ctx.lineWidth = 1;
+  for (const b of unha.cuticulas) {
+    ctx.beginPath(); ctx.ellipse(unha.x + b.u * unha.w, unha.y + b.v * unha.h, b.r * unha.w, b.r * unha.w * .7, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+  }
+  if (unha.topcoat) {
+    const a = Math.min(1, (agora - unha.topcoatT) / 400) * .55;
+    ctx.save(); ctx.translate(unha.x + .2 * unha.w, unha.y + .52 * unha.h); ctx.rotate(6 * Math.PI / 180);
+    ctx.fillStyle = `rgba(255,255,255,${a})`;
+    ctx.beginPath(); ctx.roundRect(0, 0, .13 * unha.w, .3 * unha.h, .065 * unha.w); ctx.fill(); ctx.restore();
+  }
+  for (const ad of unha.adesivos) {
+    const cel = celulaEm(unha, ad.u, ad.v); if (!cel || !cel.existe) continue;
+    const t = Math.min(1, (agora - ad.t) / 250), c1 = 1.70158;
+    const esc = 1 + (c1 + 1) * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    const x = unha.x + ad.u * unha.w, y = unha.y + ad.v * unha.h;
+    if (ad.tipo === "meu") {
+      const s = unha.w * .5 * esc; ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(cacheMeus[ad.i], x - s / 2, y - s / 2, s, s);
+    } else {
+      ctx.font = `${unha.w * .42 * esc}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(EMOJIS[ad.i], x, y);
+    }
+  }
+  if (ferramenta === "lixa" || ferramenta === "cortador") desenharContornoFormato(unha, formatoSel);
+}
+
+function desenharDedo(i, agora) {
+  const d = DEDOS[i];
+  ctx.fillStyle = COR_PELE; ctx.strokeStyle = COR_PELE_SOMBRA; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(d.px, d.py, d.pw, d.ph, d.pw / 2); ctx.fill(); ctx.stroke();
+  desenharUnha(unhas[i], agora);
+}
+
+function desenharCursor() {
+  if (!hover || bloqueado) return;
+  let raio = raioPincel();
+  if (ferramenta === "cortador") {
+    const a = acharUnha(hover);
+    if (a) {
+      const y = a.unha.y + Math.min(a.v, BASE - .02) * a.unha.h;
+      ctx.save(); ctx.setLineDash([5, 3]); ctx.strokeStyle = "#e0245e"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(a.unha.x - 6, y); ctx.lineTo(a.unha.x + a.unha.w + 6, y); ctx.stroke(); ctx.restore();
+    }
+  }
+  if (ferramenta === "adesivo") {
+    raio *= 1.3;
+    if (selAdesivo.tipo === "meu") {
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(cacheMeus[selAdesivo.i], hover.x - raio, hover.y - raio, raio * 2, raio * 2);
+    } else {
+      ctx.font = `${raio * 1.5}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(selAdesivo.tipo === "padrao" ? "🎨" : EMOJIS[selAdesivo.i], hover.x, hover.y);
+    }
+    return;
+  }
+
+  // Círculo fininho mostrando o tamanho da área que a ferramenta pega
+  const areas = { pincel: 1, glitter: 1, gel: 1, fibra: 1, alicate: 1, lixa: 1.4 };
+  if (areas[ferramenta]) {
+    ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = "rgba(100,40,85,.55)"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(hover.x, hover.y, raio * areas[ferramenta], 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  }
+  desenharObjetoFerramenta(hover.x, hover.y, raio);
+}
+
+// ==================== DESENHOS DAS FERRAMENTAS ====================
+const caminho = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+function prata(y0, y1) {
+  const g = ctx.createLinearGradient(0, y0, 0, y1);
+  g.addColorStop(0, "#f6f8fa"); g.addColorStop(.5, "#bcc3cb"); g.addColorStop(1, "#858d97");
+  return g;
+}
+// Pincel: a ponta fica no (0,0) e o cabo vai para a direita
+function desenharPincel(s, corPonta, corCabo) {
+  ctx.fillStyle = corPonta; ctx.strokeStyle = "rgba(0,0,0,.3)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(.08 * s, -.075 * s, .25 * s, -.055 * s); ctx.lineTo(.25 * s, .055 * s);
+  ctx.quadraticCurveTo(.08 * s, .075 * s, 0, 0); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = prata(-.06 * s, .06 * s); caminho(.24 * s, -.06 * s, .12 * s, .12 * s, .015 * s); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = corCabo; caminho(.35 * s, -.045 * s, .65 * s, .09 * s, .045 * s); ctx.fill(); ctx.stroke();
+}
+function desenharLixa(s, agora) {
+  const L = 1.15 * s, A = .17 * s;
+  if (pintando) ctx.translate(Math.sin(agora / 45) * .12 * s, 0); // mexe pra lá e pra cá
+  const g = ctx.createLinearGradient(-L / 2, 0, L / 2, 0);
+  g.addColorStop(0, "#ff8fc4"); g.addColorStop(.5, "#ff8fc4"); g.addColorStop(.5, "#b98cff"); g.addColorStop(1, "#b98cff");
+  ctx.fillStyle = g; ctx.strokeStyle = "#8a4f7d"; ctx.lineWidth = 1.5;
+  caminho(-L / 2, -A / 2, L, A, A / 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "rgba(255,255,255,.5)";
+  for (let i = 0; i < 45; i++) ctx.fillRect(-L / 2 + A / 2 + ((i * 37) % 100) / 100 * (L - A), ((i * 53) % 100) / 100 * A * .7 - A * .35, 1.5, 1.5);
+}
+// Cortador de unha visto de lado: a boquinha que corta fica no (0,0)
+function desenharCortador(s) {
+  ctx.lineJoin = "round"; ctx.lineWidth = 1.5; ctx.strokeStyle = "#4f5660";
+  // lâmina de baixo (grossa) e lâmina de cima, que se curvam até a boquinha
+  for (const lado of [1, -1]) {
+    ctx.fillStyle = prata(lado * .03 * s, lado * .16 * s);
+    ctx.beginPath();
+    ctx.moveTo(0, lado * .01 * s);
+    ctx.quadraticCurveTo(.08 * s, lado * .05 * s, .3 * s, lado * .055 * s);
+    ctx.lineTo(1.0 * s, lado * .045 * s);
+    ctx.lineTo(1.0 * s, lado * .15 * s);
+    ctx.lineTo(.3 * s, lado * .165 * s);
+    ctx.quadraticCurveTo(.03 * s, lado * .16 * s, -.03 * s, lado * .03 * s);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  // traseira arredondada com o furinho do chaveiro
+  ctx.fillStyle = prata(-.16 * s, .16 * s);
+  ctx.beginPath(); ctx.ellipse(1.0 * s, 0, .07 * s, .155 * s, 0, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#4f5660"; ctx.beginPath(); ctx.arc(1.0 * s, 0, .028 * s, 0, Math.PI * 2); ctx.fill();
+  // boquinha (onde corta)
+  ctx.fillStyle = "#2c3036";
+  ctx.beginPath(); ctx.moveTo(-.03 * s, -.03 * s); ctx.lineTo(.05 * s, 0); ctx.lineTo(-.03 * s, .03 * s); ctx.closePath(); ctx.fill();
+  // pino
+  ctx.fillStyle = prata(-.3 * s, .25 * s); ctx.beginPath(); ctx.roundRect(.27 * s, -.3 * s, .05 * s, .5 * s, .015 * s); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(.295 * s, .21 * s, .07 * s, .03 * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // alavanca grossa e curvada, com listrinhas para o dedo
+  ctx.fillStyle = prata(-.42 * s, -.26 * s);
+  ctx.beginPath();
+  ctx.moveTo(.2 * s, -.27 * s);
+  ctx.quadraticCurveTo(.38 * s, -.43 * s, .65 * s, -.41 * s);
+  ctx.lineTo(1.08 * s, -.34 * s);
+  ctx.quadraticCurveTo(1.17 * s, -.3 * s, 1.08 * s, -.24 * s);
+  ctx.lineTo(.65 * s, -.31 * s);
+  ctx.quadraticCurveTo(.42 * s, -.32 * s, .33 * s, -.24 * s);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = "rgba(60,65,75,.55)"; ctx.lineWidth = 1.2;
+  for (let i = 0; i < 6; i++) {
+    const lx = (.78 + i * .05) * s, ly = -.36 * s + i * .008 * s;
+    ctx.beginPath(); ctx.moveTo(lx, ly - .025 * s); ctx.lineTo(lx, ly + .035 * s); ctx.stroke();
+  }
+  // cabeça do pino em cima da alavanca
+  ctx.fillStyle = prata(-.35 * s, -.25 * s); ctx.strokeStyle = "#4f5660"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.ellipse(.295 * s, -.3 * s, .055 * s, .025 * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+}
+function desenharAlicate(s) {
+  ctx.strokeStyle = "#5f6670"; ctx.lineWidth = 1.2;
+  for (const lado of [-1, 1]) {
+    ctx.fillStyle = prata(-.2 * s, .2 * s);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(.22 * s, lado * .05 * s); ctx.lineTo(s, lado * .2 * s);
+    ctx.lineTo(s, lado * .13 * s); ctx.lineTo(.22 * s, lado * .012 * s); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  ctx.fillStyle = "#8a929c"; ctx.beginPath(); ctx.arc(.22 * s, 0, .035 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = "#a3abb5"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(.88 * s, -.17 * s); ctx.quadraticCurveTo(.62 * s, 0, .88 * s, .17 * s); ctx.stroke(); // mola
+}
+function desenharAlgodao(r, cor, contorno, agora) {
+  if (pintando) ctx.translate(Math.sin(agora / 60) * r * .15, Math.cos(agora / 70) * r * .1); // esfregando
+  const bolas = [[0, 0, .6], [-.45, -.2, .45], [.42, -.25, .48], [-.32, .36, .42], [.36, .34, .45], [0, -.48, .4]];
+  ctx.fillStyle = "rgba(120,90,120,.18)";
+  for (const [x, y, rr] of bolas) { ctx.beginPath(); ctx.arc(x * r + 3, y * r + 4, rr * r, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = cor; ctx.strokeStyle = contorno; ctx.lineWidth = 1.5;
+  for (const [x, y, rr] of bolas) { ctx.beginPath(); ctx.arc(x * r, y * r, rr * r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = "rgba(255,255,255,.8)";
+  ctx.beginPath(); ctx.arc(-.15 * r, -.2 * r, .18 * r, 0, Math.PI * 2); ctx.fill();
+}
+function desenharGlitter(s) {
+  ctx.strokeStyle = "#b07aa5"; ctx.lineWidth = 1.2;
+  ctx.fillStyle = "#ff5aa0"; caminho(0, -.07 * s, .14 * s, .14 * s, .03 * s); ctx.fill(); ctx.stroke(); // tampinha
+  ctx.fillStyle = "rgba(255,255,255,.75)"; caminho(.13 * s, -.15 * s, .45 * s, .3 * s, .06 * s); ctx.fill(); ctx.stroke(); // frasco
+  const cores = GLITTERS[glitterCor].cores;
+  for (let i = 0; i < 22; i++) {
+    ctx.save(); ctx.translate(.17 * s + ((i * 41) % 100) / 100 * .37 * s, -.11 * s + ((i * 67) % 100) / 100 * .22 * s);
+    desenharGlitterPeca(s * .05, cores[i % cores.length]); ctx.restore();
+  }
+}
+function desenharFibra(s, agora) {
+  ctx.fillStyle = "#c05cff"; caminho(.9 * s, -.08 * s, .14 * s, .16 * s, .03 * s); ctx.fill(); // pontinha que segura os fios
+  for (const [cor, larg] of [["rgba(120,100,90,.8)", 3.5], ["rgba(255,255,255,1)", 2]]) {
+    ctx.strokeStyle = cor; ctx.lineWidth = larg;
+    for (let i = -4; i <= 4; i++) {
+      const onda = Math.sin(agora / 300 + i) * .02 * s;
+      ctx.beginPath(); ctx.moveTo(0, i * .01 * s);
+      ctx.bezierCurveTo(.3 * s, i * .03 * s + onda, .6 * s, i * .05 * s - onda, .95 * s, i * .065 * s); ctx.stroke();
+    }
+  }
+}
+
+function desenharObjetoFerramenta(x, y, raio, tamanho) {
+  const s = tamanho || Math.max(70, W * .2), agora = performance.now();
+  ctx.save(); ctx.translate(x, y);
+  switch (ferramenta) {
+    case "adesivo":
+      ctx.font = `${s * .7}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("⭐", 0, 0);
+      break;
+    case "pincel": {
+      ctx.rotate(-Math.PI / 4);
+      desenharPincel(s, ESMALTES[corAtual].css, "#ff5aa0");
+      break;
+    }
+    case "gel":
+      ctx.rotate(-Math.PI / 4);
+      desenharPincel(s, "rgba(255,185,215,.95)", "#c05cff");
+      ctx.fillStyle = "rgba(255,170,210,.75)"; ctx.beginPath(); ctx.ellipse(-.02 * s, 0, .06 * s, .045 * s, 0, 0, Math.PI * 2); ctx.fill();
+      break;
+    case "topcoat": {
+      ctx.rotate(-Math.PI / 4);
+      desenharPincel(s, "rgba(235,245,255,.95)", "#333");
+      ctx.rotate(Math.PI / 4);
+      ctx.font = `${s * .22 * (1 + .15 * Math.sin(agora / 150))}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("✨", -s * .12, -s * .12);
+      break;
+    }
+    case "lixa": ctx.rotate(-Math.PI * .2); desenharLixa(s, agora); break;
+    case "cortador": ctx.rotate(-.12); desenharCortador(s * .9); break;
+    case "alicate": ctx.rotate(-Math.PI / 4); desenharAlicate(s); break;
+    case "algodao": desenharAlgodao(raio * 1.3, "#ffffff", "rgba(200,195,215,.95)", agora); break;
+    case "acetona": desenharAlgodao(raio, "#dff0ff", "rgba(140,185,225,.95)", agora); break;
+    case "glitter": {
+      ctx.rotate(-Math.PI / 4); desenharGlitter(s); ctx.rotate(Math.PI / 4);
+      const cores = GLITTERS[glitterCor].cores;
+      for (let i = 0; i < 6; i++) { // brilhinhos caindo
+        const a = Math.random() * Math.PI * 2, d = Math.random() * raio;
+        ctx.save(); ctx.translate(Math.cos(a) * d, Math.sin(a) * d);
+        desenharGlitterPeca(4, cores[i % cores.length]); ctx.restore();
+      }
+      break;
+    }
+    case "fibra": ctx.rotate(-Math.PI / 4); desenharFibra(s, agora); break;
+  }
+  ctx.restore();
+}
+
+function desenhar() {
+  const agora = performance.now();
+  ctx.clearRect(-OX, -OY, CW, CH);
+  desenharAlmofada();
+  const cab = cabine ? estadoCabine(agora) : null;
+  ctx.save();
+  if (cab) ctx.translate(0, cab.maoY);
+  for (let i = 0; i < 4; i++) desenharDedo(i, agora);
+  ctx.fillStyle = COR_PELE;
+  const pw = PALMA.w * W, ph = PALMA.h * H;
+  ctx.beginPath(); ctx.roundRect(PALMA.x * W, PALMA.y * H, pw, ph, .25 * Math.min(pw, ph)); ctx.fill();
+  desenharDedo(4, agora);
+
+  borroes = borroes.filter(b => !b.morrendo || agora - b.morrendo < 200);
+  for (const b of borroes) {
+    const alpha = .75 * (b.morrendo ? 1 - (agora - b.morrendo) / 200 : 1);
+    ctx.fillStyle = `rgba(${b.cor.join(",")},${alpha})`;
+    ctx.beginPath(); ctx.arc(b.u * W, b.v * H, b.r * W, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+  if (cab) desenharCabine(cab, agora);
+  particulas = particulas.filter(p => agora - p.t < 700);
+  for (const p of particulas) {
+    p.vy += .15; p.x += p.vx; p.y += p.vy;
+    ctx.globalAlpha = 1 - (agora - p.t) / 700; ctx.fillStyle = p.cor;
+    ctx.fillRect(p.x, p.y, p.tam, p.tam);
+  }
+  ctx.globalAlpha = 1;
+  flutuantes = flutuantes.filter(f => agora - f.t < 900);
+  for (const f of flutuantes) {
+    const k = (agora - f.t) / 900;
+    ctx.globalAlpha = 1 - k; ctx.fillStyle = "#c2186b";
+    ctx.font = `600 ${Math.max(14, W * .035)}px Fredoka, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(f.texto, f.x, f.y - k * 40); ctx.globalAlpha = 1;
+  }
+  desenharCursor();
+  requestAnimationFrame(desenhar);
+}
+
+// ==================== MOUSE E TOQUE ====================
+const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left - OX, y: e.clientY - r.top - OY }; };
+cv.addEventListener("pointerdown", e => {
+  if (bloqueado) return;
+  const p = pos(e), a = acharUnha(p);
+  if (ferramenta === "adesivo") {
+    if (!a || !a.dentro) return;
+    if (selAdesivo.tipo === "padrao") aplicarPadrao(a.unha, PADROES[selAdesivo.i].id);
+    else colocarAdesivo(a.unha, a.u, a.v);
+    return;
+  }
+  if (ferramenta === "topcoat") { if (a && !a.unha.topcoat) { a.unha.topcoat = true; a.unha.topcoatT = performance.now(); } return; }
+  if (ferramenta === "cortador") { if (a) cortar(a.unha, a.v, p.x, p.y); return; }
+  cv.setPointerCapture(e.pointerId);
+  pintando = true; ultimoPonto = p; ultimoBorrao = null;
+  aplicarFerramenta(p);
+});
+cv.addEventListener("pointermove", e => {
+  const p = pos(e);
+  hover = (e.pointerType === "mouse" || pintando) ? p : null;
+  if (pintando && !bloqueado) { tracar(ultimoPonto, p); ultimoPonto = p; }
+});
+const parar = e => { pintando = false; if (e.pointerType !== "mouse") hover = null; };
+cv.addEventListener("pointerup", parar);
+cv.addEventListener("pointercancel", parar);
+cv.addEventListener("pointerleave", () => { hover = null; });
+
+// ==================== BOTÕES ====================
+function marcar(seletor, teste) { document.querySelectorAll(seletor).forEach((el, j) => el.classList.toggle("sel", teste(el, j))); }
+function selecionarFerramenta(id) {
+  ferramenta = id;
+  marcar(".ferr", el => el.dataset.id === id);
+  let d = FERRAMENTAS.find(f => f.id === id).dica;
+  if (id === "adesivo" && selAdesivo.tipo === "padrao") d = "Clique na unha para aplicar o padrão com a cor de esmalte escolhida.";
+  mostrarDica(d);
+  // mostra as opções que combinam com a ferramenta
+  document.getElementById("opcoesFormato").style.display = (id === "lixa" || id === "cortador") ? "" : "none";
+  document.getElementById("opcoesGlitter").style.display = id === "glitter" ? "" : "none";
+}
+
+// Desenha o ícone de uma ferramenta dentro do círculo do menu
+// [x da ponta, y da ponta, tamanho, raio] num quadrado de 100x100
+const POS_ICONE = {
+  pincel: [22, 78, 80], gel: [24, 76, 78], topcoat: [26, 74, 76], alicate: [20, 80, 82], fibra: [16, 84, 78],
+  glitter: [26, 74, 104], lixa: [50, 50, 70], cortador: [10, 62, 74], algodao: [50, 52, 0, 27],
+  acetona: [50, 52, 0, 34], adesivo: [50, 55, 72],
+};
+function desenharIcone(id) {
+  const caixa = document.querySelector(`.ferr[data-id="${id}"] canvas`);
+  const g = caixa.getContext("2d"), dpr = 2;
+  caixa.width = caixa.height = 100 * dpr;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const [x, y, s, r] = POS_ICONE[id];
+  const antes = [ctx, ferramenta, pintando];
+  ctx = g; ferramenta = id; pintando = false;
+  desenharObjetoFerramenta(x, y, r || 12, s || 70);
+  [ctx, ferramenta, pintando] = antes;
+}
+// Vidrinho de esmalte em formato de estrela
+function desenharFrasco(canvas, rgb) {
+  const W = 120, H = 170, dpr = 2;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  const g = canvas.getContext("2d"); g.scale(dpr, dpr);
+  const mistura = (k, alvo) => `rgb(${rgb.map((c, i) => Math.round(c + (alvo[i] - c) * k)).join(",")})`;
+  const claro = mistura(.45, [255, 255, 255]), escuro = mistura(.35, [0, 0, 0]);
+  const cx = 60, cy = 112, R = 46, r = 23;
+  const estrela = () => {
+    g.beginPath();
+    for (let k = 0; k < 10; k++) {
+      const raio = k % 2 ? r : R, a = -Math.PI / 2 + k * Math.PI / 5;
+      k ? g.lineTo(cx + Math.cos(a) * raio, cy + Math.sin(a) * raio) : g.moveTo(cx + Math.cos(a) * raio, cy + Math.sin(a) * raio);
+    }
+    g.closePath();
+  };
+  // sombra
+  g.fillStyle = "rgba(100,40,85,.18)"; g.beginPath(); g.ellipse(cx, 163, 34, 5, 0, 0, Math.PI * 2); g.fill();
+  // tampa (alta e brilhante) e gargalo
+  const tampa = g.createLinearGradient(44, 0, 76, 0);
+  tampa.addColorStop(0, "#2a2a30"); tampa.addColorStop(.35, "#6a6a75"); tampa.addColorStop(1, "#18181c");
+  g.fillStyle = tampa; g.beginPath(); g.roundRect(45, 6, 30, 50, 8); g.fill();
+  g.fillStyle = "#d4af37"; g.fillRect(43, 50, 34, 7); // anel dourado
+  g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(49, 50, 30 * .25, 7);
+  g.fillStyle = "rgba(235,240,255,.85)"; g.beginPath(); g.roundRect(48, 57, 24, 12, 3); g.fill();
+  // vidro em forma de estrela, com o esmalte dentro
+  g.lineJoin = "round";
+  estrela(); g.lineWidth = 16; g.strokeStyle = "rgba(235,240,255,.95)"; g.stroke(); // borda grossa de vidro
+  const tinta = g.createRadialGradient(cx - 14, cy - 16, 4, cx, cy, R);
+  tinta.addColorStop(0, claro); tinta.addColorStop(.55, `rgb(${rgb.join(",")})`); tinta.addColorStop(1, escuro);
+  estrela(); g.fillStyle = tinta; g.fill(); g.lineWidth = 10; g.strokeStyle = tinta; g.stroke();
+  // brilhos do vidro
+  g.fillStyle = "rgba(255,255,255,.75)";
+  g.beginPath(); g.ellipse(cx - 18, cy - 14, 5, 12, -.5, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(cx + 20, cy + 8, 3, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(cx - 2, cy - 38, 2.5, 0, Math.PI * 2); g.fill();
+}
+ESMALTES.forEach((e, i) => {
+  const b = document.createElement("div"); b.className = "frasco"; b.title = e.nome;
+  const c = document.createElement("canvas"); b.appendChild(c); desenharFrasco(c, e.rgb);
+  b.onclick = () => {
+    corAtual = i; marcar("#barraEsmaltes .frasco", (_, j) => j === i);
+    if (!(ferramenta === "adesivo" && selAdesivo.tipo === "padrao")) selecionarFerramenta("pincel");
+  };
+  document.getElementById("barraEsmaltes").appendChild(b);
+});
+document.querySelectorAll(".tipo").forEach(b => b.onclick = () => {
+  tipoGel = b.dataset.gel === "1"; marcar(".tipo", el => (el.dataset.gel === "1") === tipoGel);
+  if (tipoGel) mostrarDica("Esmalte em gel: depois de pintar, use a cabine 💡 para secar!");
+});
+FERRAMENTAS.forEach(f => {
+  const b = document.createElement("div"); b.className = "ferr"; b.dataset.id = f.id;
+  b.innerHTML = `<div class="circulo"><canvas></canvas></div><span>${f.texto}</span>`;
+  b.onclick = () => selecionarFerramenta(f.id);
+  document.getElementById("ferramentas").appendChild(b);
+  desenharIcone(f.id);
+});
+
+// Opções do glitter: cores
+GLITTERS.forEach((gl, i) => {
+  const b = document.createElement("div"); b.className = "bolinhaGlitter"; b.title = gl.nome;
+  b.style.background = `radial-gradient(circle at 35% 35%, #fff 0 8%, transparent 9%), conic-gradient(${gl.cores.join(",")}, ${gl.cores[0]})`;
+  b.onclick = () => { glitterCor = i; atualizarOpcoesGlitter(); };
+  document.getElementById("coresGlitter").appendChild(b);
+});
+function atualizarOpcoesGlitter() {
+  marcar(".bolinhaGlitter", (_, j) => j === glitterCor);
+  desenharIcone("glitter");
+  if (ferramenta !== "glitter") selecionarFerramenta("glitter");
+}
+const selFormato = document.getElementById("formato");
+for (const [id, f] of Object.entries(FORMATOS)) selFormato.add(new Option(f.nome, id));
+selFormato.onchange = () => { formatoSel = selFormato.value; if (ferramenta !== "cortador") selecionarFerramenta("lixa"); };
+document.getElementById("botaoCabine").onclick = usarCabine;
+
+// Miniatura de um padrão (para o botão)
+function miniaturaPadrao(id) {
+  const c = document.createElement("canvas"); c.width = COLUNAS; c.height = LINHAS - 7;
+  const g = c.getContext("2d"), grid = [];
+  for (let l = 0; l < LINHAS; l++) {
+    const linha = [];
+    for (let cc = 0; cc < COLUNAS; cc++) {
+      const u = (cc + .5) / COLUNAS, v = (l + .5) / LINHAS;
+      linha.push({ c: cc, l, u, v, existe: naForma("oval", u, v) });
+    }
+    grid.push(linha);
+  }
+  const topo = topoDasColunas(grid);
+  for (const linha of grid) for (const cel of linha) {
+    if (!cel.existe || cel.l < 7) continue;
+    g.fillStyle = padraoCobre(id, cel, topo) ? "rgb(255,90,160)" : COR_UNHA;
+    g.fillRect(cel.c, cel.l - 7, 1, 1);
+  }
+  return c;
+}
+
+function montarAdesivos() {
+  const grade = document.getElementById("gradeAdesivos"); grade.innerHTML = "";
+  marcar(".aba", el => el.dataset.aba === abaAdesivo);
+  const tipo = { emoji: "emoji", padrao: "padrao", meus: "meu" }[abaAdesivo];
+  const itens = abaAdesivo === "emoji" ? EMOJIS : abaAdesivo === "padrao" ? PADROES : meusAdesivos;
+  itens.forEach((it, i) => {
+    const b = document.createElement("div"); b.className = "item";
+    if (abaAdesivo === "emoji") b.textContent = it;
+    else if (abaAdesivo === "padrao") { b.appendChild(miniaturaPadrao(it.id)); b.title = it.nome; }
+    else { b.classList.add("quadrado"); const c = desenharMeuAdesivo(it); b.appendChild(c); }
+    if (selAdesivo.tipo === tipo && selAdesivo.i === i) b.classList.add("sel");
+    b.onclick = () => { selAdesivo = { tipo, i }; montarAdesivos(); selecionarFerramenta("adesivo"); };
+    grade.appendChild(b);
+  });
+  if (abaAdesivo === "meus") {
+    const b = document.createElement("div"); b.className = "item"; b.textContent = "➕"; b.title = "Criar adesivo";
+    b.onclick = abrirEditor; grade.appendChild(b);
+  }
+}
+document.querySelectorAll(".aba").forEach(b => b.onclick = () => { abaAdesivo = b.dataset.aba; montarAdesivos(); });
+
+// ==================== EDITOR DE ADESIVOS ====================
+let pixelsEditor = [], corEditor = 0, desenhandoEditor = false;
+const gradeEditor = document.getElementById("gradeEditor");
+function abrirEditor() {
+  pixelsEditor = new Array(TAM_EDITOR * TAM_EDITOR).fill(-1);
+  gradeEditor.innerHTML = "";
+  for (let i = 0; i < pixelsEditor.length; i++) { const d = document.createElement("div"); d.dataset.i = i; gradeEditor.appendChild(d); }
+  document.getElementById("modalEditor").style.display = "flex";
+}
+function pintarEditor(e) {
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  if (!el || el.parentElement !== gradeEditor) return;
+  pixelsEditor[el.dataset.i] = corEditor;
+  el.style.background = corEditor >= 0 ? ESMALTES[corEditor].css : "";
+}
+gradeEditor.addEventListener("pointerdown", e => { desenhandoEditor = true; pintarEditor(e); });
+gradeEditor.addEventListener("pointermove", e => { if (desenhandoEditor) pintarEditor(e); });
+window.addEventListener("pointerup", () => { desenhandoEditor = false; });
+const paleta = document.getElementById("paletaEditor");
+[...ESMALTES.map((e, i) => ({ i, css: e.css })), { i: -1, css: "#fff" }].forEach(({ i, css }) => {
+  const b = document.createElement("div"); b.className = "esmalte"; b.style.background = css;
+  if (i < 0) { b.textContent = "🧽"; b.style.display = "flex"; b.style.alignItems = "center"; b.style.justifyContent = "center"; b.title = "Borracha"; }
+  b.onclick = () => { corEditor = i; marcar("#paletaEditor .esmalte", el => el === b); };
+  paleta.appendChild(b);
+});
+marcar("#paletaEditor .esmalte", (_, j) => j === 0);
+document.getElementById("edCancelar").onclick = () => { document.getElementById("modalEditor").style.display = "none"; };
+document.getElementById("edLimpar").onclick = abrirEditor;
+document.getElementById("edSalvar").onclick = () => {
+  if (pixelsEditor.every(p => p < 0)) { document.getElementById("modalEditor").style.display = "none"; return; }
+  meusAdesivos.push(pixelsEditor.slice());
+  cacheMeus.push(desenharMeuAdesivo(pixelsEditor));
+  localStorage.setItem("meusAdesivos", JSON.stringify(meusAdesivos));
+  selAdesivo = { tipo: "meu", i: meusAdesivos.length - 1 };
+  document.getElementById("modalEditor").style.display = "none";
+  montarAdesivos(); selecionarFerramenta("adesivo");
+};
+
+// ==================== PEDIDOS E RODADAS ====================
+const sorteia = n => Math.floor(Math.random() * n);
+function gerarPedido() {
+  const formatos = Object.keys(FORMATOS);
+  const r = Math.random();
+  pedido = {
+    cliente: PARAMS.get("cliente") || CLIENTES[sorteia(CLIENTES.length)],
+    formato: formatos[sorteia(formatos.length)],
+    alongamento: Math.random() < .35 ? (Math.random() < .5 ? "fibra" : "gel") : null,
+    cor: sorteia(ESMALTES.length),
+    gel: Math.random() < .5,
+    deco: r < .3 ? { tipo: "emoji", i: sorteia(EMOJIS.length) }
+        : r < .6 ? { tipo: "padrao", i: sorteia(PADROES.length) }
+        : r < .8 ? { tipo: "glitter", i: sorteia(GLITTERS.length) } : null,
+  };
+  const e = ESMALTES[pedido.cor], corTexto = e.nome === "Branco" ? "#999" : e.css;
+  const partes = [`📐 ${FORMATOS[pedido.formato].nome}`];
+  if (pedido.alongamento) partes.push(pedido.alongamento === "fibra" ? "🧵 alongamento em fibra" : "💧 alongamento em gel");
+  partes.push(`💅 <b style="color:${corTexto}">${e.nome}</b>${pedido.gel ? " em gel" : ""}`);
+  if (pedido.deco?.tipo === "emoji") partes.push(EMOJIS[pedido.deco.i]);
+  if (pedido.deco?.tipo === "padrao") partes.push(PADROES[pedido.deco.i].nome.toLowerCase());
+  if (pedido.deco?.tipo === "glitter") partes.push(`glitter ${GLITTERS[pedido.deco.i].nome.toLowerCase()} ✨`);
+  document.getElementById("textoPedido").innerHTML = `💬 <b>${pedido.cliente}</b> quer: ${partes.join(" · ")}`;
+  const amostra = document.getElementById("amostra"); amostra.style.display = ""; amostra.style.background = e.css;
+}
+function novaRodada() {
+  borroes = []; flutuantes = [];
+  if (modo === "clientes") {
+    gerarPedido();
+    unhas = DEDOS.map(() => novaUnha(!!pedido.alongamento));
+  } else {
+    pedido = null;
+    unhas = DEDOS.map(() => novaUnha(false));
+    document.getElementById("textoPedido").innerHTML = "🎨 <b>Modo livre:</b> faça a unha do jeito que quiser!";
+    document.getElementById("amostra").style.display = "none";
+  }
+  document.getElementById("pronto").textContent = modo === "clientes" ? "PRONTO! 💅" : "🔄 Recomeçar";
+  layout();
+}
+const botaoModo = document.getElementById("modo");
+function atualizarBotaoModo() { botaoModo.textContent = modo === "clientes" ? "Modo: 👩 Clientes (trocar)" : "Modo: 🎨 Livre (trocar)"; }
+botaoModo.onclick = () => { if (bloqueado) return; modo = modo === "clientes" ? "livre" : "clientes"; atualizarBotaoModo(); novaRodada(); };
+
+// ==================== NOTA ====================
+const pct = x => Math.floor(x * 100) + "%";
+function mostrarResultado() {
+  let I = 0, U = 0, tot = 0, certas = 0, livreTot = 0, livreCerto = 0, molhado = 0, corTot = 0, corGelSeco = 0;
+  let cutRestantes = 0, cutTotal = 0, glitter = 0, topcoat = 0, decoOk = false;
+  for (const u of unhas) {
+    cutRestantes += u.cuticulas.length; cutTotal += u.totalCuticulas;
+    if (u.topcoat) topcoat++;
+    if (pedido.deco?.tipo === "emoji" && u.adesivos.some(a => a.tipo === "emoji" && a.i === pedido.deco.i && celulaEm(u, a.u, a.v)?.existe)) decoOk = true;
+    if (pedido.deco?.tipo === "padrao" && u.padroes.includes(PADROES[pedido.deco.i].id)) decoOk = true;
+    for (const linha of u.grid) for (const cel of linha) {
+      if (!cel.base) {
+        const alvo = naForma(pedido.formato, cel.u, cel.v);
+        if (cel.existe && alvo) I++;
+        if (cel.existe || alvo) U++;
+        if (cel.existe) { livreTot++; if (cel.mat === pedido.alongamento && cel.curado) livreCerto++; }
+      }
+      if (!cel.existe) continue;
+      tot++;
+      if (!cel.curado || (cel.gel && !cel.seco)) molhado++;
+      if (pedido.deco?.tipo === "glitter" && cel.glitter === pedido.deco.i) glitter++;
+      if (cel.cor === pedido.cor) { certas++; corTot++; if (cel.gel && cel.seco) corGelSeco++; }
+    }
+  }
+  if (pedido.deco?.tipo === "glitter") decoOk = glitter >= 80;
+  const nBorroes = borroes.filter(b => !b.morrendo).length;
+  const iou = U ? I / U : 0, cobertura = tot ? certas / tot : 0, cutTirada = 1 - cutRestantes / cutTotal;
+  const clamp01 = x => Math.min(1, Math.max(0, x));
+
+  const pts = {
+    formato: Math.round(20 * clamp01((iou - .5) / .38)),
+    cuticula: Math.round(10 * cutTirada),
+    alongamento: pedido.alongamento ? Math.round(10 * clamp01((livreTot ? livreCerto / livreTot : 0) / .6)) : 10,
+    cor: Math.round(25 * clamp01(cobertura / .92)),
+    gel: molhado > 0 ? 0 : pedido.gel ? (corTot && corGelSeco / corTot >= .9 ? 5 : 0) : 5,
+    capricho: Math.round(10 * Math.max(0, 1 - nBorroes / 12)),
+    deco: !pedido.deco || decoOk ? 10 : 0,
+    topcoat: topcoat * 2,
+  };
+  const nota = Object.values(pts).reduce((a, b) => a + b, 0);
+  const estrelas = nota >= 90 ? 5 : nota >= 75 ? 4 : nota >= 55 ? 3 : nota >= 35 ? 2 : 1;
+  const ganho = estrelas * 10 + (estrelas === 5 ? 15 : 0);
+  ultimoResultado = { estrelas, ganho, nota };
+  if (!NO_SALAO) { moedas += ganho; localStorage.setItem("moedas", moedas); }
+  document.getElementById("moedas").textContent = "🪙 " + moedas;
+
+  const nomeAlong = { fibra: "fibra", gel: "gel" }[pedido.alongamento];
+  const linhas = [
+    `📐 Formato ${FORMATOS[pedido.formato].nome}: ${pct(iou)} igual (${pts.formato}/20)`,
+    `🔧 Cutícula: ${pct(cutTirada)} tirada (${pts.cuticula}/10)`,
+    pedido.alongamento ? `🧵 Alongamento em ${nomeAlong}: ${pct(livreTot ? livreCerto / livreTot : 0)} da ponta (${pts.alongamento}/10)` : "🧵 Alongamento: não pedido (10/10)",
+    `💅 Cor certa: ${pct(cobertura)} da unha (${pts.cor}/25)`,
+    molhado > 0 ? `💡 Secagem: ficou parte molhada! Faltou a cabine (0/5)`
+      : pedido.gel ? `💡 Esmalte em gel: ${pts.gel ? "sim, e sequinho" : "faltou usar gel"} (${pts.gel}/5)` : "💡 Esmalte comum: ok (5/5)",
+    `🧼 Capricho: ${nBorroes} borrões na pele (${pts.capricho}/10)`,
+    !pedido.deco ? "⭐ Decoração: livre (10/10)" : `⭐ Decoração pedida: ${decoOk ? "sim" : "faltou"} (${pts.deco}/10)`,
+    `💎 Top coat: ${topcoat} de 5 unhas (${pts.topcoat}/10)`,
+  ];
+  document.getElementById("rTitulo").textContent = `${pedido.cliente}: ${FRASES[estrelas - 1]}`;
+  document.getElementById("rEstrelas").textContent = "⭐".repeat(estrelas);
+  document.getElementById("rNota").textContent = `Nota: ${nota} de 100`;
+  document.getElementById("rLinhas").innerHTML = linhas.map(l => `<div>${l}</div>`).join("");
+  document.getElementById("rMoedas").textContent = `+${ganho} 🪙` + (estrelas === 5 ? "  (com gorjeta!)" : "");
+  bloqueado = true; pintando = false; hover = null;
+  document.getElementById("modalResultado").style.display = "flex";
+}
+document.getElementById("pronto").onclick = () => {
+  if (bloqueado) return;
+  if (modo === "clientes") mostrarResultado(); else novaRodada();
+};
+document.getElementById("rProxima").onclick = () => {
+  if (NO_SALAO) { parent.postMessage({ tipo: "atendimentoFim", ...ultimoResultado }, "*"); return; }
+  document.getElementById("modalResultado").style.display = "none";
+  bloqueado = false; novaRodada();
+};
+
+// ==================== COMEÇAR ====================
+document.getElementById("moedas").textContent = "🪙 " + moedas;
+marcar("#barraEsmaltes .frasco", (_, j) => j === corAtual);
+marcar(".tipo", el => el.dataset.gel === "0");
+atualizarOpcoesGlitter();
+atualizarBotaoModo();
+document.getElementById("irSalao").onclick = () => { location.href = "salao.html"; };
+if (NO_SALAO) {
+  // dentro do salão: sem troca de modo; o botão de cima volta ao salão sem atender
+  modo = "clientes";
+  document.getElementById("irSalao").style.display = "none";
+  document.getElementById("moedas").style.display = "none";
+  botaoModo.textContent = "⬅ Voltar ao salão";
+  botaoModo.onclick = () => { if (!bloqueado) parent.postMessage({ tipo: "atendimentoCancelado" }, "*"); };
+  document.getElementById("rProxima").textContent = "Voltar ao salão ➜";
+}
+montarAdesivos();
+selecionarFerramenta("alicate");
+novaRodada();
+requestAnimationFrame(desenhar);
+</script>
+</body>
+</html>
